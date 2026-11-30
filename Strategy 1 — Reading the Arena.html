@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategy 1 — Reading the Arena</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0f2347; --page:#16315f; --ink:#f3f6ff; --muted:#a9b9dd;
+  --gold:#f5b82e; --gold-ink:#3a2700; --line:#2b4a85; --warn:#ff7a6b; --slot:#10294f;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#dfe8fb; --page:#ffffff; --ink:#132447; --muted:#4d5f86;
+    --gold:#e9a40f; --gold-ink:#2b1c00; --line:#c3d2f0; --warn:#c8352a; --slot:#eef3fd;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#dfe8fb; --page:#ffffff; --ink:#132447; --muted:#4d5f86;
+  --gold:#e9a40f; --gold-ink:#2b1c00; --line:#c3d2f0; --warn:#c8352a; --slot:#eef3fd;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Nunito",system-ui,sans-serif;padding:24px 16px}
+.page{max-width:680px;margin:0 auto;background:var(--page);border:2px solid var(--line);border-radius:18px;padding:36px 32px 40px}
+.tag{display:inline-block;background:var(--gold);color:var(--gold-ink);font:400 16px "Lilita One",Impact,sans-serif;padding:3px 14px;border-radius:999px}
+h1{font:400 clamp(36px,8vw,54px)/1.05 "Lilita One",Impact,sans-serif;margin:14px 0 8px;color:var(--ink)}
+.sub{font-size:19px;color:var(--muted);margin:0 0 24px}
+.slot{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;width:100%;background:var(--slot);border:2px dashed var(--line);border-radius:14px;overflow:hidden;cursor:pointer;color:var(--muted);text-align:center;padding:12px}
+.slot:focus-within,.slot:hover{border-color:var(--gold)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.idea{margin:28px 0;font-size:19px}
+.idea strong{color:var(--gold)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.box{border:2px solid var(--line);border-radius:12px;padding:16px 18px}
+.box h2{font:400 22px "Lilita One",Impact,sans-serif;margin:0 0 6px}
+.box p{margin:0}
+.box.mistake{border-color:var(--warn)}
+.box.mistake h2{color:var(--warn)}
+.box.use h2{color:var(--gold)}
+.tip{background:var(--gold);color:var(--gold-ink);border-radius:14px;padding:20px 22px}
+.tip h2{font:400 24px "Lilita One",Impact,sans-serif;margin:0 0 8px}
+.tip ul{margin:0;padding-left:20px}
+.tip li{margin:4px 0;font-weight:700}
+@media (max-width:560px){.page{padding:26px 20px 30px}.row{grid-template-columns:1fr}}
+@media print{body{background:#fff;padding:0}.page{border:0}}
+</style>
+</head>
+<body>
+<main class="page">
+  <span class="tag">Strategy 1</span>
+  <h1>Reading the Arena</h1>
+  <p class="sub">See the whole battlefield before you make a move.</p>
+
+  <label class="slot" id="slot">
+    <span id="hint">Tap to add your image<br><small>16:9 works best</small></span>
+    <input type="file" accept="image/*" id="file" aria-label="Add strategy image">
+  </label>
+
+  <p class="idea">Great players don't rush in. They watch first, then act. Don't just react to what happens. <strong>Predict what happens next.</strong></p>
+
+  <div class="row">
+    <section class="box use">
+      <h2>When to use</h2>
+      <p>At the start of the match, to learn your opponent's plan.</p>
+    </section>
+    <section class="box mistake">
+      <h2>Common mistake</h2>
+      <p>Attacking too fast, before you know what your opponent is playing.</p>
+    </section>
+  </div>
+
+  <section class="tip">
+    <h2>Pro tip: information wins matches</h2>
+    <ul>
+      <li>Hold your strategy back. Let your opponent show theirs first.</li>
+      <li>Every card they play is information. Use it.</li>
+      <li>Wait for the right moment, then strike.</li>
+    </ul>
+  </section>
+</main>
+<script>
+var f=document.getElementById('file'),s=document.getElementById('slot'),h=document.getElementById('hint');
+f.addEventListener('change',function(){
+  var file=f.files&&f.files[0];
+  if(!file)return;
+  var r=new FileReader();
+  r.onload=function(){
+    var old=s.querySelector('img');if(old)old.remove();
+    var i=document.createElement('img');i.src=r.result;i.alt='Strategy 1 illustration';
+    s.insertBefore(i,f);h.style.display='none';s.style.borderStyle='solid';
+  };
+  r.readAsDataURL(file);
+});
+</script>
+</body>
+</html>
