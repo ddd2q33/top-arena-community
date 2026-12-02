@@ -189,6 +189,11 @@
    CLASH ROYALE DESIGN SYSTEM
 ========================= */
 @layer components {
+  .strategy-card {
+    overflow: hidden;
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
   .cr-container {
     width: 100%;
     max-width: 1200px;
@@ -348,8 +353,26 @@
   }
 
   .cr-hero {
-    background: linear-gradient(180deg, #38a8ff, var(--cr-sky));
-    padding: 64px 5vw 72px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-image:
+      radial-gradient(ellipse at 78% 12%, rgba(255, 226, 133, 0.28), transparent 34%),
+      linear-gradient(90deg, rgba(11, 37, 69, 0.76) 0%, rgba(18, 69, 112, 0.54) 48%, rgba(23, 93, 140, 0.16) 100%),
+      url("/images/arena-nature-bg.png");
+    background-position: center;
+    background-size: cover;
+    padding: 76px 5vw 84px;
+  }
+
+  .cr-hero::after {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 90px;
+    background: linear-gradient(transparent, rgba(11, 37, 69, 0.28));
+    content: "";
+    pointer-events: none;
   }
 
   .cr-panel {
@@ -415,6 +438,14 @@
 
 .dark .cr-link:hover {
   color: var(--cr-gold);
+}
+
+.strategy-library-cta {
+  color: #000000;
+}
+
+.cr-link.strategy-library-cta:hover {
+  color: #000000;
 }
 
 .cr-focus:focus-visible,

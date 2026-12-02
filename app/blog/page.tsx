@@ -3,13 +3,15 @@ import Link from "next/link";
 
 import { BlogCard } from "@/components/blog-card";
 import { getAllArticles, getFeaturedArticle } from "@/lib/blog";
+import { siteUrl } from "@/lib/site";
 
 import { BlogIndex } from "./blog-index";
 
 export const metadata: Metadata = {
-  title: "Blog",
+  title: "Clash Royale Strategy Blog: Tips, Decks & Guides",
   description:
-    "Practical Clash Royale strategy guides on reading the arena, elixir trades, double elixir, deck building, counter pushes and comeback mindset.",
+    "Read practical Clash Royale guides on deck building, elixir trades, arena awareness, double elixir, counter pushes and winning from behind.",
+  ...(siteUrl ? { alternates: { canonical: `${siteUrl}/blog` } } : {}),
 };
 
 export default function BlogPage() {

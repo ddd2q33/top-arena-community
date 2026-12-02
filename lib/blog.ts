@@ -306,6 +306,103 @@ export const ARTICLES: Article[] = [
       },
     ],
   },
+  {
+    slug: "how-to-build-a-clash-royale-deck",
+    title: "How to Build a Clash Royale Deck That Makes Sense",
+    category: "Deck Building",
+    date: "2026-12-01",
+    readTime: "4 min read",
+    excerpt:
+      "Build a balanced Clash Royale deck around one win condition, reliable defense and a cycle you can afford. Use this quick checklist before your next match.",
+    glyph: "🃏",
+    tone: "blue",
+    sections: [
+      {
+        heading: "Choose one way to take a tower",
+        paragraphs: [
+          "Start with one win condition: the card or combination you expect to damage the opponent's tower. Build the other seven cards to help it connect, defend the threats that stop it and get it back into your hand. Two unrelated win conditions often compete for the same elixir.",
+          "Ask yourself what the deck does after the opponent spends their main counter. If you cannot describe the next play in one sentence, simplify the deck before changing individual cards.",
+        ],
+        bullets: [
+          "One clear win condition, such as Hog Rider, Goblin Barrel or X-Bow.",
+          "At least one answer to air troops and one answer to swarms.",
+          "A building or sturdy defender for enemy win conditions.",
+          "A spell that helps your win condition get through its counter.",
+        ],
+      },
+      {
+        heading: "Check the elixir cost and test one change at a time",
+        paragraphs: [
+          "A deck that is too expensive can leave you unable to answer a fast attack. A very cheap deck can struggle to stop a large push. Play several matches, note which threat caused trouble, and change one card to address that specific problem.",
+          "For a practical example, the Hog 2.6 deck pairs Hog Rider with cheap cycle cards, a Cannon and ranged support. Browse the strategy library to see how those jobs fit together.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-defend-hog-rider",
+    title: "How to Defend Hog Rider Without Overspending",
+    category: "Fundamentals",
+    date: "2026-12-01",
+    readTime: "3 min read",
+    excerpt:
+      "Learn where to place a building, when a cheap troop is enough and why panicking with a big spell can lose you the next exchange in Clash Royale.",
+    glyph: "🛡️",
+    tone: "sky",
+    sections: [
+      {
+        heading: "Pull the Hog toward the middle",
+        paragraphs: [
+          "A building placed near the center can pull Hog Rider away from your Princess Tower. That changes its path and lets both towers help defend. Place it early enough for the Hog to retarget, and avoid dropping it so far to the side that it cannot pull the Hog inward.",
+          "If your building is out of hand, use a troop that can distract or kite the Hog. The goal is to reduce tower hits while keeping enough elixir to respond to the next play.",
+        ],
+        bullets: [
+          "Check whether your building is in your starting hand before the match begins.",
+          "Use a small spell to support a defense only when it gets clear value.",
+          "After defending, check your elixir before adding a counter-push.",
+        ],
+      },
+      {
+        heading: "Avoid the expensive panic response",
+        paragraphs: [
+          "Using Fireball on Hog Rider alone usually spends more elixir than necessary. Save spells for situations where they also hit a tower or another valuable troop. A clean, low-cost defense leaves you with more options when your opponent attacks again.",
+          "The Strategy 01 training arena lets you compare waiting, a Cannon pull, a kite and a spell response visually.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "elixir-advantage-clash-royale",
+    title: "Elixir Advantage in Clash Royale: A Simple Guide",
+    category: "Fundamentals",
+    date: "2026-12-01",
+    readTime: "3 min read",
+    excerpt:
+      "Understand positive trades, track what your opponent spends and turn a cheap defense into a stronger next attack in Clash Royale.",
+    glyph: "⚡",
+    tone: "gold",
+    sections: [
+      {
+        heading: "What is an elixir trade?",
+        paragraphs: [
+          "Compare the elixir each player spends to resolve one threat. If your opponent spends five and you stop it with three, you have a two-elixir advantage for the next exchange, assuming your defense succeeds.",
+          "You do not need perfect accounting. Remember the big costs: when the opponent spends a tank, a spell or a building, they may have fewer options for a few seconds.",
+        ],
+        bullets: [
+          "Defend with the cheapest reliable answer, not simply the first card in hand.",
+          "Avoid adding support troops when your defense already has the threat under control.",
+          "Use the leftover elixir to pressure once their counter is out of cycle.",
+        ],
+      },
+      {
+        heading: "Turn the advantage into a safe counter-push",
+        paragraphs: [
+          "After a successful defense, look at your surviving troops and your opponent's remaining elixir. Add your win condition only if the opponent cannot answer efficiently. Otherwise, keep the advantage and prepare to defend again.",
+          "A positive trade is useful because it gives you choices. Spending every saved point immediately can hand that advantage back.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getAllArticles(): Article[] {

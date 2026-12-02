@@ -1,22 +1,33 @@
 "use client";
 
-import { ChevronDown, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { StrategyOneSimulation } from "@/components/strategy-one-simulation";
+import { StrategyArena } from "@/components/strategy-arena";
+import { useSiteLanguage } from "@/components/site-language-provider";
 
 import {
   STRATEGY_FILTERS,
   type Matchup,
   type Strategy,
   type StrategyFilter,
+  strategySlug,
 } from "@/lib/strategies";
+import type { LanguageKey } from "@/lib/site-language";
+
+const STRATEGY_FILTER_TRANSLATION: Record<StrategyFilter, LanguageKey> = {
+  All: "all", Cycle: "cycle", Bait: "bait", Beatdown: "beatdown", Control: "control", Principles: "principles",
+};
 
 function DifficultyStars({ value }: { value: number }) {
+  const { t } = useSiteLanguage();
   return (
     <span
       className="inline-flex items-center text-lg leading-none tracking-[0.08em] text-navy/70 dark:text-gold"
       role="img"
-      aria-label={`Difficulty ${value} out of 5`}
+      aria-label={t("difficulty", { value })}
     >
       <span aria-hidden="true">
         {"★".repeat(value)}
@@ -57,11 +68,26 @@ const VERDICT_LABEL: Record<Matchup["verdict"], string> = {
   "-": "Tough",
 };
 
-function StrategyDetail({ strategy }: { strategy: Strategy }) {
+export function StrategyDetail({ strategy }: { strategy: Strategy }) {
   return (
     <div className="mt-6 grid gap-6 border-t-4 border-[var(--cr-line)] pt-6 md:grid-cols-2">
-      <DetailSection title="The big idea" className="md:col-span-2">
-        <p className="m-0 font-semibold text-foreground">{strategy.idea}</p>
+      {strategy.number === 1 && <div className="md:col-span-2"><StrategyOneSimulation /></div>}
+      <div className="md:col-span-2"><StrategyArena strategy={strategy} /></div>
+      <DetailSection title="Learn it in 10 seconds" className="md:col-span-2">
+        <div className="grid gap-2 sm:grid-cols-3">
+          {(strategy.plan ?? [
+            { label: "Spot it", text: strategy.idea },
+            { label: "Use it", text: strategy.whenToUse ?? "Apply this when the matchup gives you an opening." },
+            { label: "Avoid this", text: strategy.commonMistake ?? "Do not commit before checking your opponent's answer." },
+          ]).slice(0, 3).map((step, index) => (
+            <div key={step.label} className="relative rounded-2xl border-[3px] border-navy bg-background p-4 sm:min-h-32">
+              <span className="mb-2 grid size-8 place-items-center rounded-full bg-gold font-display text-navy">{index + 1}</span>
+              <strong className="block font-display text-lg text-navy dark:text-gold">{step.label}</strong>
+              <span className="mt-1 block text-sm font-semibold text-foreground">{step.text}</span>
+              {index < 2 && <span aria-hidden="true" className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-navy px-1 text-gold sm:block">›</span>}
+            </div>
+          ))}
+        </div>
       </DetailSection>
 
       {strategy.whenToUse && strategy.commonMistake && (
@@ -88,13 +114,11 @@ function StrategyDetail({ strategy }: { strategy: Strategy }) {
             {strategy.cards.map((card) => (
               <li
                 key={card.name}
-                className="flex items-center gap-3 rounded-xl border-2 border-[var(--cr-line)] bg-background px-3 py-2"
+                className="flex min-h-20 items-center gap-3 rounded-xl border-2 border-[var(--cr-line)] bg-background px-3 py-2 shadow-sm"
               >
-                <span
-                  className="grid size-9 shrink-0 place-items-center rounded-lg border-2 border-navy bg-navy font-display text-base text-gold"
-                  aria-label={`${card.elixir} elixir`}
-                >
-                  {card.elixir}
+                <span className="relative grid size-14 shrink-0 place-items-center rounded-xl border-2 border-navy bg-gradient-to-br from-sky-100 to-blue-300" aria-hidden="true">
+                  <span className="font-display text-2xl text-navy">{card.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2)}</span>
+                  <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full border-2 border-white bg-violet-700 text-xs font-black text-white">{card.elixir}</span>
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate font-extrabold leading-tight text-foreground">
@@ -221,9 +245,9 @@ export function StrategyBrowser({
 }: {
   strategies: Strategy[];
 }) {
+  const { t } = useSiteLanguage();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StrategyFilter>("All");
-  const [expanded, setExpanded] = useState<number | null>(null);
 
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -249,160 +273,135 @@ export function StrategyBrowser({
   function clearFilters() {
     setQuery("");
     setFilter("All");
-    setExpanded(null);
   }
 
   return (
-    <div>
-      <div className="cr-card mb-8">
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-4">
-            <div className="min-w-0 flex-1">
-              <label
-                htmlFor="strategy-search"
-                className="mb-2 block font-extrabold text-foreground"
-              >
-                Search the library
-              </label>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-navy dark:text-gold"
-                  aria-hidden="true"
-                />
-                <input
-                  id="strategy-search"
-                  type="search"
-                  className="cr-input w-full pl-12"
-                  placeholder="Search by name, tag or card…"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </div>
-            </div>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="cr-link mb-1 self-start font-extrabold text-navy underline decoration-2 underline-offset-4 dark:text-gold sm:self-auto"
-              >
-                Clear filters
-              </button>
-            )}
-          </div>
-
-          <div>
-            <p className="mb-2 font-extrabold text-foreground" id="strategy-filters-label">
-              Filter by style
-            </p>
-            <div
-              className="flex flex-wrap gap-2"
-              role="group"
-              aria-labelledby="strategy-filters-label"
-            >
-              {STRATEGY_FILTERS.map((option) => {
-                const active = filter === option;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFilter(option)}
-                    className={`rounded-full border-[3px] px-4 py-2 text-sm font-extrabold transition-colors ${
-                      active
-                        ? "border-navy bg-navy text-gold"
-                        : "border-[var(--cr-line)] bg-background text-foreground hover:border-navy hover:text-navy dark:hover:text-gold"
-                    }`}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+    <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+      <aside className="cr-card h-fit lg:sticky lg:top-28" aria-labelledby="strategy-filters-heading">
+        <div className="mb-4">
+          <h2 id="strategy-filters-heading" className="mb-1 font-display text-2xl text-navy dark:text-cream">{t("categories")}</h2>
+          <p className="mb-0 text-sm font-semibold text-muted-foreground">{t("filterStrategies")}</p>
         </div>
-      </div>
-
-      <p className="mb-5 font-bold text-muted-foreground" aria-live="polite">
-        Showing {results.length} of {strategies.length} strategies
-      </p>
-
-      {results.length === 0 ? (
-        <div className="cr-card text-center">
-          <p className="font-display text-2xl text-navy dark:text-cream">
-            No strategies found
-          </p>
-          <p className="font-semibold text-muted-foreground">
-            Try a different card or style — or clear the filters to see everything.
-          </p>
-          <button type="button" onClick={clearFilters} className="cr-btn cr-btn-gold mt-2">
-            Show all strategies
-          </button>
-        </div>
-      ) : (
-        <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((strategy) => {
-            const isOpen = expanded === strategy.number;
-            const detailId = `strategy-detail-${strategy.number}`;
+        <div className="space-y-2" role="group" aria-labelledby="strategy-filters-heading">
+          {STRATEGY_FILTERS.map((option) => {
+            const active = filter === option;
+            const count = option === "All" ? strategies.length : strategies.filter((strategy) => strategy.category === option).length;
             return (
-              <li
-                key={strategy.number}
-                  id={`strategy-${strategy.number}`}
-                  className={`cr-card min-w-0 scroll-mt-28 self-start transition-shadow ${
-                    isOpen ? "sm:col-span-2 lg:col-span-3" : "hover:shadow-[0_10px_0_var(--cr-line)]"
-                  }`}
+              <button
+                key={option}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(option)}
+                className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border-2 px-4 py-2.5 text-left font-extrabold transition-colors ${
+                  active
+                    ? "border-navy bg-navy text-gold"
+                    : "border-border bg-background text-foreground hover:border-navy hover:text-navy dark:hover:text-gold"
+                }`}
               >
-                <h3 className="m-0">
-                  <button
-                    type="button"
-                    className="group flex w-full flex-col items-start gap-3 text-left"
-                    aria-expanded={isOpen}
-                    aria-controls={detailId}
-                    aria-label={`${isOpen ? "Hide" : "View"} details for ${strategy.name}`}
-                    onClick={() => setExpanded(isOpen ? null : strategy.number)}
-                  >
-                    <span className="flex w-full flex-wrap items-center justify-between gap-2">
-                      <span className="font-display text-sm tracking-wide text-navy dark:text-gold">
-                        Strategy {String(strategy.number).padStart(2, "0")}
-                      </span>
-                      <span className="rounded-full border-2 border-navy bg-sky px-3 py-1 text-xs font-extrabold text-navy dark:border-gold dark:bg-navy dark:text-gold">
-                        {strategy.badge}
-                      </span>
-                    </span>
-
-                    <span className="font-display text-2xl leading-tight text-navy dark:text-cream">
-                      {strategy.name}
-                    </span>
-                    <span className="font-semibold text-muted-foreground">
-                      {strategy.tag}
-                    </span>
-
-                    <span className="flex w-full items-center justify-between gap-3 border-t-2 border-[var(--cr-line)] pt-3">
-                      {strategy.difficulty ? (
-                        <DifficultyStars value={strategy.difficulty} />
-                      ) : (
-                        <span className="rounded-full border-2 border-navy bg-gold px-3 py-1 text-xs font-extrabold text-navy">
-                          Core principle
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1 font-extrabold text-navy dark:text-gold">
-                        {isOpen ? "Hide details" : "View details"}
-                        <ChevronDown
-                          className={`size-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </span>
-                  </button>
-                </h3>
-
-                <div id={detailId} className={isOpen ? "block" : "hidden"}>
-                  <StrategyDetail strategy={strategy} />
-                </div>
-              </li>
+                <span>{t(STRATEGY_FILTER_TRANSLATION[option])}</span>
+                <span className={`min-w-8 rounded-full px-2 py-0.5 text-center text-xs ${active ? "bg-white/15 text-gold" : "bg-muted text-muted-foreground"}`}>{count}</span>
+              </button>
             );
           })}
-        </ul>
-      )}
+        </div>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="cr-link mt-5 font-extrabold text-navy underline decoration-2 underline-offset-4 dark:text-gold"
+          >
+            {t("clearFilters")}
+          </button>
+        )}
+      </aside>
+
+      <section className="min-w-0" aria-label="Strategy results">
+        <div className="cr-card mb-5 p-5">
+          <label htmlFor="strategy-search" className="mb-2 block font-extrabold text-foreground">
+            {t("searchLibrary")}
+          </label>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-navy dark:text-gold"
+              aria-hidden="true"
+            />
+            <input
+              id="strategy-search"
+              type="search"
+              className="cr-input w-full pl-12"
+              placeholder={t("searchStrategyPlaceholder")}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+        </div>
+
+        <p className="mb-5 font-bold text-muted-foreground" aria-live="polite">
+          {t("showingStrategies", { shown: results.length, total: strategies.length })}
+        </p>
+
+        {results.length === 0 ? (
+          <div className="cr-card text-center">
+            <p className="font-display text-2xl text-navy dark:text-cream">
+              {t("noStrategiesFound")}
+            </p>
+            <p className="font-semibold text-muted-foreground">
+              {t("noStrategiesHint")}
+            </p>
+            <button type="button" onClick={clearFilters} className="cr-btn cr-btn-gold mt-2">
+              {t("showAllStrategies")}
+            </button>
+          </div>
+        ) : (
+          <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2">
+            {results.map((strategy) => {
+              return (
+                <li
+                  key={strategy.number}
+                  className="cr-card h-[340px] min-w-0 self-start transition-shadow hover:shadow-[0_10px_0_var(--cr-line)]"
+                >
+                  <h3 className="m-0 h-full">
+                    <Link
+                      href={`/strategies/${strategySlug(strategy)}`}
+                      className="group flex h-full w-full flex-col items-start justify-between gap-3 text-left"
+                      aria-label={`Read ${strategy.name} strategy`}
+                    >
+                      <span className="flex w-full flex-wrap items-center justify-between gap-2">
+                        <span className="font-display text-sm tracking-wide text-navy dark:text-gold">
+                          Strategy {String(strategy.number).padStart(2, "0")}
+                        </span>
+                        <span className="rounded-full border-2 border-navy bg-sky px-3 py-1 text-xs font-extrabold text-navy dark:border-gold dark:bg-navy dark:text-gold">
+                          {strategy.badge}
+                        </span>
+                      </span>
+
+                      <span className="line-clamp-2 h-14 w-full overflow-hidden font-display text-2xl leading-tight text-navy dark:text-cream">
+                        {strategy.name}
+                      </span>
+                      <span className="line-clamp-3 h-[4.5rem] w-full overflow-hidden font-semibold text-muted-foreground">
+                        {strategy.tag}
+                      </span>
+
+                      <span className="flex w-full items-center justify-between gap-3 border-t-2 border-[var(--cr-line)] pt-3">
+                        {strategy.difficulty ? (
+                          <DifficultyStars value={strategy.difficulty} />
+                        ) : (
+                          <span className="rounded-full border-2 border-navy bg-gold px-3 py-1 text-xs font-extrabold text-navy">
+                            {t("corePrinciple")}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 font-extrabold text-navy dark:text-gold">
+                          {t("readStrategy")} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                        </span>
+                      </span>
+                    </Link>
+                  </h3>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

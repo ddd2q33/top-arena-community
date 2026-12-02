@@ -1,0 +1,38 @@
+export const BEST_DECKS = [
+  {
+    name: "Evo Battle Ram Giant Skeleton Bridge Spam",
+    archetype: "Bridge spam",
+    winRate: "66.0%",
+    battles: "627.1K",
+    averageElixir: "3.6",
+    cards: ["Evo Lumberjack", "Hero Electro Wizard", "Evo Battle Ram", "Giant Skeleton", "Furnace", "Bandit", "Arrows", "Heal Spirit"],
+    href: "https://deckroyale.gg/deck/lumberjack_ev,electro_wizard_hero,battle_ram_ev,giant_skeleton,furnace,bandit,arrows,heal_spirit",
+  },
+  {
+    name: "Mortar Bait with Goblin Gang",
+    archetype: "Siege / bait",
+    winRate: "62.6%",
+    battles: "446.0K",
+    averageElixir: "3.6",
+    cards: ["Evo Mortar", "Hero Ice Wizard", "Evo Skeleton Barrel", "Cannon Cart", "Rascals", "Goblin Gang", "Fireball", "Barbarian Barrel"],
+    href: "https://deckroyale.gg/deck/mortar_ev,ice_wizard_hero,skeleton_barrel_ev,cannon_cart,rascals,goblin_gang,fireball,barbarian_barrel",
+  },
+  {
+    name: "Golem Night Witch",
+    archetype: "Beatdown",
+    winRate: "60.2%",
+    battles: "309.2K",
+    averageElixir: "4.1",
+    cards: ["Evo Elite Barbarians", "Hero Mini P.E.K.K.A", "Evo Zap", "Golem", "Night Witch", "Phoenix", "Bomber", "Arrows"],
+    href: "https://deckroyale.gg/deck/elite_barbarians_ev,mini_pekka_hero,zap_ev,golem,night_witch,phoenix,bomber,arrows",
+  },
+  {
+    name: "Royal Hogs Recruits",
+    archetype: "Split-lane pressure",
+    winRate: "62.1%",
+    battles: "62.6K",
+    averageElixir: "4.1",
+    cards: ["Evo Royal Recruits", "Hero Barbarian Barrel", "Evo Goblin Cage", "Royal Hogs", "Zappies", "Flying Machine", "Fireball", "Arrows"],
+    href: "https://deckroyale.gg/deck/royal_recruits_ev,barbarian_barrel_hero,goblin_cage_ev,royal_hogs,zappies,flying_machine,fireball,arrows",
+  },
+] as const;

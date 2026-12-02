@@ -52,9 +52,20 @@ export interface Strategy {
   proTip?: string[];
 }
 
+export function strategySlug(strategy: Pick<Strategy, "number" | "name">) {
+  const name = strategy.name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  return `${String(strategy.number).padStart(2, "0")}-${name}`;
+}
+
 export const STRATEGIES: Strategy[] = [
   {
-    number: 1,
+    number: 2,
     name: "Hog 2.6 Cycle",
     tag: "Cycle the Hog Rider faster than the opponent can build a defense.",
     category: "Cycle",
@@ -106,7 +117,7 @@ export const STRATEGIES: Strategy[] = [
     donts: ["Play the Hog into a full-elixir defense", "Fireball a single cheap troop"],
   },
   {
-    number: 2,
+    number: 3,
     name: "Log Bait",
     tag: "Overload their small spells, then land the Goblin Barrel.",
     category: "Bait",
@@ -158,7 +169,7 @@ export const STRATEGIES: Strategy[] = [
     donts: ["Barrel when they hold the Log", "Spend Rocket on a single troop"],
   },
   {
-    number: 3,
+    number: 4,
     name: "Golem Beatdown",
     tag: "Build a huge push behind one slow tank.",
     category: "Beatdown",
@@ -210,7 +221,7 @@ export const STRATEGIES: Strategy[] = [
     donts: ["Play the Golem at low elixir", "Lose the Night Witch to a spell"],
   },
   {
-    number: 4,
+    number: 5,
     name: "X-Bow Siege",
     tag: "Lock the X-Bow onto a tower and protect it.",
     category: "Control",
@@ -265,7 +276,7 @@ export const STRATEGIES: Strategy[] = [
     donts: ["Play the X-Bow at full enemy elixir", "Waste the Log on a single unit"],
   },
   {
-    number: 5,
+    number: 1,
     name: "Reading the Arena",
     tag: "See the whole battlefield before you make a move.",
     category: "Principles",
@@ -369,4 +380,9 @@ export const STRATEGIES: Strategy[] = [
       "Wait for their mistake instead of forcing your own.",
     ],
   },
-];
+].sort((a, b) => a.number - b.number);
+
+export function strategyPath(number: number) {
+  const strategy = STRATEGIES.find((item) => item.number === number);
+  return strategy ? `/strategies/${strategySlug(strategy)}` : "/strategies";
+}

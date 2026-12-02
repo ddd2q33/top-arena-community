@@ -3,6 +3,8 @@ import { Lilita_One, Nunito } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SiteLanguageProvider } from "@/components/site-language-provider";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const lilita = Lilita_One({
@@ -19,22 +21,40 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
   title: {
-    default: "100 Clash Royale Strategies — Free Visual Guide | Top Arena",
+    default: "Clash Royale Strategy Guide: 100 Tips to Win More | Top Arena",
     template: "%s | Top Arena",
   },
   description:
-    "Download 100 Clash Royale Strategies, a complete visual guide with 50 quick rules. Learn elixir trades, counter pushes, defense and more to win more battles.",
+    "Improve at Clash Royale with 100 practical strategies and 50 quick rules. Learn deck building, elixir trades, defense and counter pushes in this visual guide.",
+  keywords: [
+    "Clash Royale",
+    "Clash Royale strategy guide",
+    "Clash Royale tips",
+    "Clash Royale strategies",
+    "Clash Royale decks",
+    "how to get better at Clash Royale",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
   openGraph: {
     type: "website",
-    title: "100 Clash Royale Strategies — Free Visual Guide",
+    siteName: "Top Arena",
+    title: "Clash Royale Strategy Guide: 100 Tips to Win More",
     description:
-      "100 strategies and 50 quick rules to play smarter in Clash Royale.",
+      "Learn Clash Royale strategy, deck building, elixir trades and defense with 100 practical tips and 50 quick rules.",
     images: ["/images/book-cover.jpg"],
   },
   twitter: {
     card: "summary_large_image",
+    title: "Clash Royale Strategy Guide: 100 Tips to Win More",
+    description:
+      "100 Clash Royale strategies and 50 quick rules for smarter battles.",
+    images: ["/images/book-cover.jpg"],
   },
 };
 
@@ -47,9 +67,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-          <SiteHeader />
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
+          <SiteLanguageProvider>
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </SiteLanguageProvider>
         </ThemeProvider>
       </body>
     </html>

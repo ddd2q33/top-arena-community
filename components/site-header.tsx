@@ -1,39 +1,43 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { SITE_LANGUAGES } from "@/lib/site-language";
+import { useSiteLanguage } from "@/components/site-language-provider";
 
-import { ThemeToggle } from "@/components/theme-toggle";
 
 const LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/strategies", label: "Strategies" },
-  { href: "/blog", label: "Blog" },
-  { href: "/#faq", label: "FAQ" },
-];
+  { href: "/", key: "home" },
+  { href: "/about", key: "about" },
+  { href: "/strategies", key: "strategies" },
+  { href: "/learn", key: "learn" },
+  { href: "/cards", key: "cards" },
+  { href: "/blog", key: "blog" },
+] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { locale, setLocale, t } = useSiteLanguage();
 
   return (
     <header className="sticky top-0 z-50 border-b-4 border-navy bg-navy text-white">
-      <div className="cr-container flex min-h-[78px] flex-wrap items-center justify-between gap-4 py-3">
-        <Link href="/" className="cr-link flex items-center gap-3" onClick={() => setOpen(false)}>
-          <span className="grid size-11 place-items-center rounded-xl border-[3px] border-gold bg-gold font-display text-xl text-navy shadow-[0_3px_0_rgba(255,255,255,0.35)]">
-            100
-          </span>
-          <span className="font-display text-2xl leading-none text-gold">
-            Clash Strategies
-            <span className="block font-sans text-[11px] font-extrabold tracking-[0.18em] text-sky">
-              TOP ARENA COMMUNITY
-            </span>
-          </span>
+      <div className="cr-container grid min-h-[78px] grid-cols-[auto_1fr_auto] items-center gap-3 py-3">
+        <Link href="/" className="cr-link" onClick={() => setOpen(false)}>
+          <Image
+            src="/logo.png"
+            alt="Top Arena Community"
+            width={384}
+            height={256}
+            priority
+            className="h-16 w-24 object-contain sm:h-20 sm:w-[120px]"
+          />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-6 font-extrabold lg:flex">
+        <nav aria-label={t("mainMenu")} className="hidden items-center justify-self-center gap-4 font-extrabold xl:flex 2xl:gap-6">
           {LINKS.map((link) => {
             const active =
               link.href === "/"
@@ -48,23 +52,28 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 className={`cr-link text-white hover:text-gold ${active ? "text-gold underline decoration-gold decoration-4 underline-offset-8" : ""}`}
               >
-                {link.label}
+                {t(link.key)}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Link href="/#subscribe" className="cr-btn cr-btn-nav cr-link">
-            Get the free guide
-          </Link>
+        <div className="flex items-center justify-self-end gap-2">
+          <label className="sr-only" htmlFor="site-language">{t("selectLanguage")}</label>
+          <select
+            id="site-language"
+            value={locale}
+            onChange={(event) => setLocale(event.target.value as (typeof SITE_LANGUAGES)[number]["code"])}
+            className="h-11 min-w-[68px] rounded-xl border-2 border-sky bg-navy px-2 text-sm font-black text-white outline-none focus:ring-2 focus:ring-gold"
+          >
+            {SITE_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.short}</option>)}
+          </select>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-xl border-[3px] border-sky text-sky lg:hidden"
+            className="grid size-11 place-items-center rounded-xl border-[3px] border-sky text-sky xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("closeMenu") : t("openMenu")}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -75,7 +84,7 @@ export function SiteHeader() {
       {open && (
         <nav
           id="mobile-nav"
-          aria-label="Mobile"
+          aria-label={t("mobileMenu")}
           className="border-t-2 border-sky/40 bg-navy px-5 py-4 lg:hidden"
         >
           <ul className="cr-container flex flex-col gap-1 font-extrabold">
@@ -86,7 +95,7 @@ export function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className="cr-link block rounded-lg px-3 py-2.5 text-white hover:bg-white/10 hover:text-gold"
                 >
-                  {link.label}
+                  {t(link.key)}
                 </Link>
               </li>
             ))}

@@ -9,6 +9,7 @@ import {
   getArticleBySlug,
   getRelatedArticles,
 } from "@/lib/blog";
+import { siteUrl } from "@/lib/site";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -27,8 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: article.title,
-    description: article.excerpt,
+    title: `${article.title} | Clash Royale Guide`,
+    description: `Clash Royale guide: ${article.excerpt}`,
+    ...(siteUrl
+      ? { alternates: { canonical: `${siteUrl}/blog/${article.slug}` } }
+      : {}),
     openGraph: {
       type: "article",
       title: article.title,
