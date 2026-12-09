@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Heart, RotateCcw, Star, Timer } from "lucide-react";
+import { ArrowLeft, Heart, RotateCcw, Star, Timer } from "lucide-react";
+import Link from "next/link";
+import { useSiteLanguage } from "@/components/site-language-provider";
+import { SITE_LANGUAGES } from "@/lib/site-language";
+import { STRATEGY_ONE_COPY } from "@/lib/strategy-one-language";
 
 type Unit = { id: string; label: string; x: number; y: number; side: "opponent" | "player" };
 type DrillStep = {
@@ -46,8 +50,6 @@ const LEVELS: DrillLevel[] = [
   },
 ];
 
-const PHASES = ["👀 Observa", "🧠 Lee", "🔮 Predice", "⚔️ Actúa"];
-
 function formatTime(seconds: number) {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
@@ -55,7 +57,8 @@ function formatTime(seconds: number) {
 }
 
 export function StrategyOneSimulation() {
-  const [started, setStarted] = useState(false);
+  const { locale, setLocale, t } = useSiteLanguage();
+  const copy = STRATEGY_ONE_COPY[locale];
   const [levelIndex, setLevelIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [time, setTime] = useState(0);
@@ -66,6 +69,8 @@ export function StrategyOneSimulation() {
 
   const level = LEVELS[levelIndex];
   const step = level.steps[stepIndex];
+  const scenario = copy.scenarios[levelIndex];
+  const translatedStep = scenario.steps[stepIndex];
   const ready = time >= step.at;
   const elixir = Math.min(10, 5 + time / 2.8);
   const currentElixir = answer === step.answer && step.playerCost ? Math.max(0, elixir - step.playerCost) : elixir;
@@ -73,10 +78,10 @@ export function StrategyOneSimulation() {
   const clock = formatTime(time);
 
   useEffect(() => {
-    if (!started || finished || ready || answer !== null) return;
+    if (finished || ready || answer !== null) return;
     const timer = window.setInterval(() => setTime((value) => Math.min(step.at, value + 0.5)), 250);
     return () => window.clearInterval(timer);
-  }, [answer, finished, ready, started, step.at]);
+  }, [answer, finished, ready, step.at]);
 
   function beginLevel(index: number) {
     setLevelIndex(index);
@@ -85,7 +90,6 @@ export function StrategyOneSimulation() {
     setHearts(3);
     setAnswer(null);
     setFinished(null);
-    setStarted(true);
   }
 
   function choose(index: number) {
@@ -117,22 +121,28 @@ export function StrategyOneSimulation() {
   }
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border-[3px] border-navy bg-background text-foreground shadow-[0_8px_0_var(--cr-navy)]" aria-labelledby="strategy-sim-title">
-      <header className="flex flex-wrap items-center justify-between gap-3 bg-navy px-4 py-4 text-white sm:px-6">
+    <section className="relative flex h-full min-h-[620px] flex-col overflow-hidden rounded-3xl border-[3px] border-navy bg-background text-foreground shadow-[0_5px_0_var(--cr-navy)] max-[700px]:min-h-[760px]" aria-labelledby="strategy-sim-title">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 bg-navy px-4 py-2.5 text-white sm:px-5">
         <div>
-          <p className="m-0 text-xs font-black uppercase tracking-[.18em] text-gold">Estrategia 01 · Entrenamiento</p>
-          <h3 id="strategy-sim-title" className="m-0 mt-1 font-display text-2xl sm:text-3xl">Reading the Arena</h3>
-          <p className="mb-0 mt-1 text-sm font-semibold text-white/75">Observa, lee, predice y actúa.</p>
+          <Link href="/strategies" className="mb-1 inline-flex items-center gap-1 text-xs font-extrabold text-gold hover:text-white"><ArrowLeft className="size-3.5" aria-hidden="true" />{copy.back}</Link>
+          <p className="m-0 text-[10px] font-black uppercase tracking-[.18em] text-gold">{copy.practice}</p>
+          <h3 id="strategy-sim-title" className="m-0 mt-0.5 font-display text-xl sm:text-2xl">{copy.title}</h3>
         </div>
-        <div className="flex items-center gap-3 rounded-xl border-2 border-gold px-3 py-2" aria-live="polite">
-          <span className="flex items-center gap-1" aria-label={`${hearts} vidas restantes`}>{Array.from({ length: 3 }, (_, index) => <Heart key={index} className={`size-5 ${index < hearts ? "fill-red text-red" : "text-white/30"}`} aria-hidden="true" />)}</span>
-          <span className="flex items-center gap-1 font-display text-xl text-gold"><Star className="size-5 fill-gold" aria-hidden="true" />{stars.reduce((total, value) => total + value, 0)}</span>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <label className="sr-only" htmlFor="strategy-game-language">{t("selectLanguage")}</label>
+          <select id="strategy-game-language" value={locale} onChange={(event) => setLocale(event.target.value as typeof locale)} className="h-9 rounded-lg border-2 border-sky bg-navy px-2 text-xs font-black text-white outline-none focus:ring-2 focus:ring-gold">
+            {SITE_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.short}</option>)}
+          </select>
+          <div className="flex items-center gap-2 rounded-xl border-2 border-gold px-2 py-1" aria-live="polite">
+            <span className="flex items-center gap-1" aria-label={copy.heartsRemaining.replace("{count}", String(hearts))}>{Array.from({ length: 3 }, (_, index) => <Heart key={index} className={`size-4 ${index < hearts ? "fill-red text-red" : "text-white/30"}`} aria-hidden="true" />)}</span>
+            <span className="flex items-center gap-1 font-display text-lg text-gold"><Star className="size-4 fill-gold" aria-hidden="true" />{stars.reduce((total, value) => total + value, 0)}</span>
+          </div>
         </div>
       </header>
 
-      <div className="grid gap-4 p-3 sm:p-5 md:grid-cols-[minmax(240px,0.8fr)_minmax(0,1fr)]">
-        <div className="rounded-2xl border-2 border-border bg-card p-2">
-          <svg viewBox="0 0 300 460" role="img" aria-label="Arena vista desde arriba con dos carriles y un río" className="mx-auto block h-auto max-h-[620px] w-full">
+      <div className="grid min-h-0 flex-1 gap-3 p-3 lg:grid-cols-[minmax(200px,0.72fr)_minmax(270px,1fr)_minmax(200px,0.68fr)]">
+        <div className="flex min-h-0 flex-col rounded-2xl border-2 border-border bg-card p-2">
+          <svg viewBox="0 0 300 460" role="img" aria-label={copy.arenaLabel} className="mx-auto block h-[min(48svh,410px)] w-auto max-w-full shrink-0">
             <defs>
               <marker id="arena-arrow-red" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b" /></marker>
               <marker id="arena-arrow-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2f6fdb" /></marker>
@@ -153,38 +163,53 @@ export function StrategyOneSimulation() {
             {step.units.map((unit) => <g key={unit.id} transform={`translate(${unit.x} ${unit.y})`}><circle r="14" fill={unit.side === "opponent" ? "#c0392b" : "#1f55c0"} stroke="white" strokeWidth="2" /><text textAnchor="middle" dominantBaseline="central" fill="white" fontSize="12" fontWeight="700">{unit.label}</text></g>)}
           </svg>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 px-2 pb-2 text-xs">
-            <span>Tiempo <b className="text-foreground">{clock}</b></span><span className="text-right">Esperaste {Math.max(0, time - step.at)} s</span>
-            <span>Rival <b className="text-red">{opponentElixir.toFixed(1)}</b></span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-red transition-[width]" style={{ width: `${opponentElixir * 10}%` }} /></div>
-            <span>Tú <b className="text-blue">{currentElixir.toFixed(1)}</b></span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue transition-[width]" style={{ width: `${currentElixir * 10}%` }} /></div>
+            <span>{copy.time} <b className="text-foreground">{clock}</b></span><span className="text-right">{copy.waited} {Math.max(0, time - step.at)} s</span>
+            <span>{copy.opponent} <b className="text-red">{opponentElixir.toFixed(1)}</b></span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-red transition-[width]" style={{ width: `${opponentElixir * 10}%` }} /></div>
+            <span>{copy.you} <b className="text-blue">{currentElixir.toFixed(1)}</b></span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue transition-[width]" style={{ width: `${currentElixir * 10}%` }} /></div>
           </div>
         </div>
 
-        <div className="flex min-h-[390px] flex-col rounded-2xl border-2 border-border bg-card p-4 sm:p-5">
+        <div className="flex min-h-0 flex-col rounded-2xl border-2 border-border bg-card p-3 sm:p-4">
           <div className="mb-3 flex flex-wrap gap-1.5">
-            {PHASES.map((phase, index) => <span key={phase} className={`rounded-full border px-2.5 py-1 text-xs ${index === step.phase - 1 ? "border-navy bg-navy font-extrabold text-gold" : "border-border text-muted-foreground"}`}>{phase}</span>)}
+            {copy.phases.map((phase, index) => <span key={phase} className={`rounded-full border px-2.5 py-1 text-xs ${index === step.phase - 1 ? "border-navy bg-navy font-extrabold text-gold" : "border-border text-muted-foreground"}`}>{phase}</span>)}
           </div>
-          <p className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">Nivel {levelIndex + 1} de {LEVELS.length}: {level.name} · paso {stepIndex + 1}/{level.steps.length}</p>
-          <h4 aria-live="polite" className="mb-4 font-display text-2xl leading-tight text-navy dark:text-cream">{ready || answer !== null ? step.prompt : "El rival está jugando… observa el tablero."}</h4>
+          <p className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">{copy.level} {levelIndex + 1} {copy.of} {LEVELS.length}: {scenario.name} · {copy.step} {stepIndex + 1}/{level.steps.length}</p>
+          <h4 aria-live="polite" className="mb-3 font-display text-xl leading-tight text-navy dark:text-cream">{ready || answer !== null ? translatedStep[0] : copy.waiting}</h4>
           {ready && <div className="grid gap-2">
-            {step.options.map((option, index) => {
+            {translatedStep[1].map((option, index) => {
               const state = answer === null ? "" : index === step.answer ? "border-green-700 bg-green-50 dark:bg-green-950/40" : answer === index ? "border-red bg-red-50 dark:bg-red-950/40" : "opacity-65";
               return <button key={option} type="button" disabled={answer !== null} onClick={() => choose(index)} className={`w-full rounded-xl border-2 border-border bg-background px-3 py-3 text-left font-bold transition-colors hover:border-blue disabled:cursor-default ${state}`}>{option}</button>;
             })}
           </div>}
-          {answer !== null && <div className="mt-3 rounded-xl border-l-4 border-gold bg-green-50 p-3 text-sm dark:bg-green-950/40"><b>{answer === step.answer ? "¡Bien! " : "Casi. "}</b>{step.feedback}</div>}
+          {answer !== null && <div className="mt-3 rounded-xl border-l-4 border-gold bg-green-50 p-3 text-sm dark:bg-green-950/40"><b>{answer === step.answer ? `${copy.correct} ` : `${copy.incorrect} `}</b>{translatedStep[2]}</div>}
           <div className="mt-auto flex flex-wrap gap-2 pt-4">
-            {answer === null && ready && <button type="button" onClick={waitThreeSeconds} className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-navy px-4 py-2 font-extrabold text-navy hover:bg-muted dark:text-cream"><Timer className="size-4" aria-hidden="true" /> Esperar 3 s</button>}
-            {answer !== null && <button type="button" onClick={continueGame} className="min-h-11 rounded-xl border-2 border-navy bg-navy px-4 py-2 font-extrabold text-gold hover:bg-navy/90">{hearts === 0 ? "Ver resultado" : stepIndex < level.steps.length - 1 ? "Siguiente paso" : "Terminar nivel"}</button>}
+            {answer === null && ready && <button type="button" onClick={waitThreeSeconds} className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-navy px-4 py-2 font-extrabold text-navy hover:bg-muted dark:text-cream"><Timer className="size-4" aria-hidden="true" /> {copy.waitThree}</button>}
+            {answer !== null && <button type="button" onClick={continueGame} className="min-h-11 rounded-xl border-2 border-navy bg-navy px-4 py-2 font-extrabold text-gold hover:bg-navy/90">{hearts === 0 ? copy.showResult : stepIndex < level.steps.length - 1 ? copy.nextStep : copy.finishLevel}</button>}
           </div>
         </div>
+
+        <aside className="flex min-h-0 flex-col rounded-2xl border-2 border-border bg-card p-3" aria-labelledby="reading-guide-title">
+          <h4 id="reading-guide-title" className="mb-1 font-display text-xl text-navy dark:text-cream">{copy.guide}</h4>
+          <p className="mb-2 text-xs font-semibold leading-snug text-muted-foreground">{copy.guideSummary}</p>
+          <ol className="m-0 grid list-none gap-1.5 p-0 text-xs leading-snug">
+            {copy.guideSteps.map(([title, text], index) => (
+              <li key={title} className={`rounded-xl border px-2.5 py-1.5 ${step.phase === index + 1 ? "border-gold bg-gold/15" : "border-border bg-background"}`}>
+                <strong className="mr-1.5 text-navy dark:text-gold">{String(index + 1).padStart(2, "0")} · {title}</strong><span className="text-foreground">{text}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-auto space-y-1 border-t border-border pt-2 text-[11px] leading-snug">
+            <p className="m-0"><strong className="text-navy dark:text-gold">{copy.use}:</strong> {copy.whenToUse}</p>
+            <p className="m-0"><strong className="text-navy dark:text-gold">{copy.avoid}:</strong> {copy.commonMistake}</p>
+            {copy.tips.map((tip, index) => <p key={tip} className="m-0"><strong className="text-navy dark:text-gold">{copy.tip} {index + 1}:</strong> {tip}</p>)}
+          </div>
+        </aside>
       </div>
 
-      {!started && <div role="dialog" aria-modal="true" aria-labelledby="reading-arena-intro-title" className="absolute inset-0 z-10 grid place-items-center bg-navy/75 p-4 backdrop-blur-sm"><div className="max-w-xl rounded-2xl border-2 border-border bg-card p-5 shadow-2xl sm:p-7"><h4 id="reading-arena-intro-title" className="mb-2 font-display text-3xl text-navy dark:text-cream">Reading the Arena</h4><p className="font-semibold text-foreground">Gana quien entiende el tablero antes de mover. En cada nivel sigue cuatro pasos: observa qué carta jugó y dónde, lee su plan y elixir, predice qué hará y responde con eficiencia.</p><div className="grid grid-cols-2 gap-2 text-center text-sm sm:grid-cols-4">{["👀 Observa", "🧠 Lee", "🔮 Predice", "⚔️ Actúa"].map((item) => <span key={item} className="rounded-xl bg-muted p-3 font-extrabold">{item}</span>)}</div><p className="mt-4 text-sm font-semibold text-muted-foreground">Tienes tres corazones por nivel. Puedes esperar antes de actuar: el elixir se regenera con el tiempo.</p><button type="button" onClick={() => beginLevel(0)} className="mt-4 min-h-12 rounded-xl border-2 border-navy bg-navy px-5 py-2 font-extrabold text-gold">Jugar</button></div></div>}
-
       {finished && <div role="dialog" aria-modal="true" aria-labelledby="reading-arena-result-title" className="absolute inset-0 z-20 grid place-items-center bg-navy/80 p-4 backdrop-blur-sm"><div className="w-full max-w-lg rounded-2xl border-2 border-border bg-card p-6 text-center shadow-2xl">
-        <h4 id="reading-arena-result-title" className="font-display text-3xl text-navy dark:text-cream">{finished === "retry" ? "💔 Sin corazones" : finished === "complete" ? "🏆 Estrategia 1 completada" : "Nivel superado"}</h4>
-        {finished === "retry" ? <p className="font-semibold">Te faltó leer el tablero antes de actuar. Recuerda: observa, lee, predice y actúa.</p> : <><p className="big my-3 text-4xl tracking-[.2em] text-gold">{"⭐".repeat(hearts)}</p><p className="font-semibold">{finished === "complete" ? "Llévalo a tu próxima partida." : `Siguiente: ${LEVELS[levelIndex + 1]?.name}`}</p>{finished === "complete" && <ol className="my-4 list-inside list-decimal text-left font-semibold"><li>Durante los primeros segundos, observa.</li><li>Anota su primera carta, carril y elixir gastado.</li><li>Predice su siguiente jugada antes de responder.</li></ol>}</>}
-        <button type="button" onClick={() => finished === "retry" ? beginLevel(levelIndex) : finished === "complete" ? beginLevel(0) : beginLevel(levelIndex + 1)} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-navy bg-navy px-5 py-2 font-extrabold text-gold"><RotateCcw className="size-4" aria-hidden="true" />{finished === "retry" ? "Reintentar nivel" : finished === "complete" ? "Jugar de nuevo" : "Siguiente nivel"}</button>
+        <h4 id="reading-arena-result-title" className="font-display text-3xl text-navy dark:text-cream">{finished === "retry" ? copy.retryTitle : finished === "complete" ? copy.completeTitle : copy.passedTitle}</h4>
+        {finished === "retry" ? <p className="font-semibold">{copy.retryAdvice}</p> : <><p className="big my-3 text-4xl tracking-[.2em] text-gold">{"⭐".repeat(hearts)}</p><p className="font-semibold">{finished === "complete" ? copy.completeAdvice : `${copy.nextLabel}: ${copy.scenarios[levelIndex + 1]?.name}`}</p>{finished === "complete" && <ol className="my-4 list-inside list-decimal text-left font-semibold">{copy.guideSteps.map(([title, body]) => <li key={title}>{title}: {body}</li>)}</ol>}</>}
+        <button type="button" onClick={() => finished === "retry" ? beginLevel(levelIndex) : finished === "complete" ? beginLevel(0) : beginLevel(levelIndex + 1)} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-navy bg-navy px-5 py-2 font-extrabold text-gold"><RotateCcw className="size-4" aria-hidden="true" />{finished === "retry" ? copy.retry : finished === "complete" ? copy.replay : copy.nextLevel}</button>
       </div></div>}
     </section>
   );

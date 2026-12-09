@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { StrategyDetail } from "@/components/strategy-browser";
+import { StrategyOneSimulation } from "@/components/strategy-one-simulation";
 import { STRATEGIES, strategySlug } from "@/lib/strategies";
 import { siteUrl } from "@/lib/site";
 
@@ -39,6 +40,14 @@ export default async function StrategyPage({ params }: Props) {
 
   return (
     <main>
+      {strategy.number === 1 ? (
+        <section className="h-[100svh] min-h-[620px] p-2">
+          <div className="mx-auto h-full max-w-[1600px]">
+            <StrategyOneSimulation />
+          </div>
+        </section>
+      ) : (
+      <>
       <section className="cr-hero">
         <div className="cr-container">
           <div className="max-w-4xl rounded-3xl border-2 border-white/25 bg-navy/90 p-6 shadow-[0_14px_40px_rgba(4,18,38,0.38)] backdrop-blur-sm sm:p-9">
@@ -78,6 +87,8 @@ export default async function StrategyPage({ params }: Props) {
           </nav>
         </div>
       </section>
+      </>
+      )}
     </main>
   );
 }

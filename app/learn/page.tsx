@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Clash Royale Learning Hub",
-  description: "Practice Clash Royale with deck guides, matchup plans, quick rules, card interactions, and decision challenges.",
+  description: "Practice Clash Royale with deck guides, matchup plans, quick rules, and card interactions.",
   ...(siteUrl ? { alternates: { canonical: `${siteUrl}/learn` } } : {}),
 };
 

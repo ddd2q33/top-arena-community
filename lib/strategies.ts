@@ -1,3 +1,5 @@
+import { BOOK_STRATEGIES } from "@/lib/book-strategies";
+
 export type StrategyCategory =
   | "Cycle"
   | "Bait"
@@ -63,7 +65,7 @@ export function strategySlug(strategy: Pick<Strategy, "number" | "name">) {
   return `${String(strategy.number).padStart(2, "0")}-${name}`;
 }
 
-export const STRATEGIES: Strategy[] = [
+const LEGACY_STRATEGIES: Strategy[] = [
   {
     number: 2,
     name: "Hog 2.6 Cycle",
@@ -380,9 +382,16 @@ export const STRATEGIES: Strategy[] = [
       "Wait for their mistake instead of forcing your own.",
     ],
   },
-].sort((a, b) => a.number - b.number);
+];
+
+const CLASSIC_DECK_STRATEGIES: Strategy[] = LEGACY_STRATEGIES
+  .filter((strategy) => strategy.category !== "Principles" && strategy.cards?.length === 8)
+  .map((strategy, index) => ({ ...strategy, number: 101 + index }));
+
+export const STRATEGIES: Strategy[] = [...BOOK_STRATEGIES, ...CLASSIC_DECK_STRATEGIES];
 
 export function strategyPath(number: number) {
   const strategy = STRATEGIES.find((item) => item.number === number);
   return strategy ? `/strategies/${strategySlug(strategy)}` : "/strategies";
 }
+

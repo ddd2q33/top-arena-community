@@ -160,9 +160,9 @@ export default function Home() {
         <div className="cr-container">
           <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-3xl">
-              <span className="text-xs font-black uppercase tracking-[0.18em] text-[#1d6fb8]">More ways to improve</span>
+              <span className="learning-tools-eyebrow text-xs font-black uppercase tracking-[0.18em] text-[#1d6fb8]">More ways to improve</span>
               <h2 id="learning-tools-heading" className="cr-heading mt-2">Turn strategy into match skill.</h2>
-              <p className="mb-0 text-lg font-semibold leading-relaxed text-navy/75">Explore decks, prepare for matchups, learn card interactions, and practice the decisions that make every elixir count.</p>
+              <p className="mb-0 text-lg font-semibold leading-relaxed text-foreground/85">Explore decks, prepare for matchups, learn card interactions, and practice the decisions that make every elixir count.</p>
             </div>
             <Link href="/learn" className="cr-btn cr-btn-gold cr-link">Visit the learning hub <span aria-hidden="true">→</span></Link>
           </div>

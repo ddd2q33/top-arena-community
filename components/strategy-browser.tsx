@@ -4,7 +4,6 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { StrategyOneSimulation } from "@/components/strategy-one-simulation";
 import { StrategyArena } from "@/components/strategy-arena";
 import { useSiteLanguage } from "@/components/site-language-provider";
 
@@ -71,7 +70,6 @@ const VERDICT_LABEL: Record<Matchup["verdict"], string> = {
 export function StrategyDetail({ strategy }: { strategy: Strategy }) {
   return (
     <div className="mt-6 grid gap-6 border-t-4 border-[var(--cr-line)] pt-6 md:grid-cols-2">
-      {strategy.number === 1 && <div className="md:col-span-2"><StrategyOneSimulation /></div>}
       <div className="md:col-span-2"><StrategyArena strategy={strategy} /></div>
       <DetailSection title="Learn it in 10 seconds" className="md:col-span-2">
         <div className="grid gap-2 sm:grid-cols-3">

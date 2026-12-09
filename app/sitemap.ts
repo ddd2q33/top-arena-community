@@ -22,7 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/matchups`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/quick-rules`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/interactions`, changeFrequency: "monthly", priority: 0.75 },
-    { url: `${siteUrl}/challenges`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/blog`, changeFrequency: "weekly", priority: 0.8 },
     ...getAllArticles().map((article) => ({
       url: `${siteUrl}/blog/${article.slug}`,

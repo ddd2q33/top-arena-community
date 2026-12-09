@@ -15,14 +15,14 @@ export default function CardsPage() {
   return (
     <main>
       <section className="cr-section !px-0">
-        <div className="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8">
-      <CardCatalogStats
-        standardCards={CARD_CATALOG.length - TOWER_TROOPS.length}
-        towerTroops={TOWER_TROOPS.length}
-        evolutions={EVOLUTIONS.length}
-        heroes={HEROES.length}
-      />
-      <CardBrowser />
+        <div className="card-catalog mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8">
+          <CardCatalogStats
+            standardCards={CARD_CATALOG.length - TOWER_TROOPS.length}
+            towerTroops={TOWER_TROOPS.length}
+            evolutions={EVOLUTIONS.length}
+            heroes={HEROES.length}
+          />
+          <CardBrowser />
         </div>
       </section>
     </main>

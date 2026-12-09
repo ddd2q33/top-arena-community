@@ -10,12 +10,11 @@ import { useSiteLanguage } from "@/components/site-language-provider";
 
 
 const LINKS = [
-  { href: "/", key: "home" },
-  { href: "/about", key: "about" },
   { href: "/strategies", key: "strategies" },
-  { href: "/learn", key: "learn" },
+  { href: "/decks", key: "decks" },
   { href: "/cards", key: "cards" },
-  { href: "/blog", key: "blog" },
+  { href: "/matchups", key: "matchups" },
+  { href: "/interactions", key: "cardInteractions" },
 ] as const;
 
 export function SiteHeader() {
@@ -23,9 +22,11 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { locale, setLocale, t } = useSiteLanguage();
 
+  if (pathname === "/strategies/01-reading-the-arena") return null;
+
   return (
     <header className="sticky top-0 z-50 border-b-4 border-navy bg-navy text-white">
-      <div className="cr-container grid min-h-[78px] grid-cols-[auto_1fr_auto] items-center gap-3 py-3">
+      <div className="cr-container grid min-h-[78px] grid-cols-[auto_1fr_auto] items-center gap-5 py-3">
         <Link href="/" className="cr-link" onClick={() => setOpen(false)}>
           <Image
             src="/logo.png"
@@ -37,7 +38,7 @@ export function SiteHeader() {
           />
         </Link>
 
-        <nav aria-label={t("mainMenu")} className="hidden items-center justify-self-center gap-4 font-extrabold xl:flex 2xl:gap-6">
+        <nav aria-label={t("mainMenu")} className="hidden items-center justify-self-center gap-4 font-extrabold capitalize xl:flex 2xl:gap-6">
           {LINKS.map((link) => {
             const active =
               link.href === "/"
@@ -87,18 +88,22 @@ export function SiteHeader() {
           aria-label={t("mobileMenu")}
           className="border-t-2 border-sky/40 bg-navy px-5 py-4 lg:hidden"
         >
-          <ul className="cr-container flex flex-col gap-1 font-extrabold">
-            {LINKS.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="cr-link block rounded-lg px-3 py-2.5 text-white hover:bg-white/10 hover:text-gold"
-                >
-                  {t(link.key)}
-                </Link>
-              </li>
-            ))}
+          <ul className="cr-container flex flex-col gap-1 font-extrabold capitalize">
+            {LINKS.map((link) => {
+              const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`cr-link block rounded-lg px-3 py-2.5 transition-colors ${active ? "bg-gold font-black text-navy" : "text-white hover:bg-white/10 hover:text-gold"}`}
+                  >
+                    {t(link.key)}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}

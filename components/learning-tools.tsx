@@ -20,7 +20,7 @@ export function LearningTools({ compact = false }: { compact?: boolean }) {
               <span className="grid size-12 place-items-center rounded-xl border-2 border-navy bg-gold text-navy">
                 <Icon className="size-6" aria-hidden="true" />
               </span>
-              <span className="font-display text-3xl text-navy/25">0{index + 1}</span>
+              <span className="font-display text-3xl text-navy/45">0{index + 1}</span>
             </div>
             <p className="mb-2 text-xs font-black uppercase tracking-[0.16em] text-[#1d6fb8]">{tool.eyebrow}</p>
             <h2 className="mb-2 font-display text-2xl leading-tight text-navy">{tool.title}</h2>
