@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Lilita_One, Nunito } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SiteFooter />
           </SiteLanguageProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
