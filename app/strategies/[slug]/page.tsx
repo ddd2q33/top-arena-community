@@ -41,8 +41,8 @@ export default async function StrategyPage({ params }: Props) {
   return (
     <main>
       {strategy.number === 1 ? (
-        <section className="h-[100svh] min-h-[620px] p-2">
-          <div className="mx-auto h-full max-w-[1600px]">
+        <section className="min-h-[100svh] p-2">
+          <div className="mx-auto min-h-[calc(100svh-1rem)] max-w-[1600px]">
             <StrategyOneSimulation />
           </div>
         </section>

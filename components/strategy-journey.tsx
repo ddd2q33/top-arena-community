@@ -131,7 +131,7 @@ export function StrategyJourney({ strategies }: { strategies: Strategy[] }) {
             {step.kind === "info" && (
               <div className="min-h-[140px]">
                 <h3 className="mb-3 font-display text-2xl text-navy sm:text-3xl">{step.label}</h3>
-                <p className="m-0 max-w-3xl text-lg font-semibold leading-relaxed text-foreground">{step.text}</p>
+                <p className="m-0 max-w-3xl text-lg font-semibold leading-relaxed text-navy">{step.text}</p>
               </div>
             )}
 
@@ -141,19 +141,19 @@ export function StrategyJourney({ strategies }: { strategies: Strategy[] }) {
                 <div className="grid gap-3">
                   {step.options.map((option, index) => {
                     const state = answer === null
-                      ? "border-border bg-background hover:border-navy"
+                      ? "border-navy/15 bg-white hover:border-navy"
                       : index === step.answer
-                        ? "border-green-700 bg-green-50 dark:bg-green-950/40"
+                        ? "border-green-700 bg-green-50"
                         : answer === index
-                          ? "border-red bg-red-50 dark:bg-red-950/40"
-                          : "border-border bg-background opacity-60";
+                          ? "border-red bg-red-50"
+                          : "border-navy/15 bg-white opacity-60";
                     return (
                       <button
                         key={option}
                         type="button"
                         disabled={answer !== null}
                         onClick={() => choose(index)}
-                        className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left font-bold text-foreground transition-colors disabled:cursor-default ${state}`}
+                        className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left font-bold text-navy transition-colors disabled:cursor-default ${state}`}
                       >
                         {answer !== null && index === step.answer && <CheckCircle2 className="size-5 shrink-0 text-green-700" aria-hidden="true" />}
                         {answer === index && index !== step.answer && <XCircle className="size-5 shrink-0 text-red" aria-hidden="true" />}
@@ -163,7 +163,7 @@ export function StrategyJourney({ strategies }: { strategies: Strategy[] }) {
                   })}
                 </div>
                 {answer !== null && (
-                  <p className="mb-0 mt-4 rounded-xl border-l-4 border-gold bg-gold/15 p-3 font-semibold text-foreground">
+                  <p className="mb-0 mt-4 rounded-xl border-l-4 border-gold bg-gold/15 p-3 font-semibold text-navy">
                     <strong>{answer === step.answer ? "Correct! " : "Not quite. "}</strong>{step.feedback}
                   </p>
                 )}

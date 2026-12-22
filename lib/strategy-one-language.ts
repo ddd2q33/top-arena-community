@@ -4,7 +4,7 @@ type StepCopy = [string, [string, string, string], string];
 type ScenarioCopy = { name: string; steps: StepCopy[] };
 type StrategyOneCopy = {
   back: string; practice: string; title: string; heartsRemaining: string; arenaLabel: string; phases: string[]; level: string; of: string; step: string;
-  waiting: string; time: string; waited: string; opponent: string; you: string;
+  waiting: string; tapBoard: string; time: string; waited: string; opponent: string; you: string;
   waitThree: string; nextStep: string; finishLevel: string; showResult: string;
   retry: string; replay: string; nextLevel: string; correct: string; incorrect: string;
   guide: string; use: string; avoid: string; tip: string; guideSummary: string;
@@ -16,7 +16,7 @@ type StrategyOneCopy = {
 export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   en: {
     back: "All strategies", practice: "Strategy 01 · Practice", title: "Reading the Arena", heartsRemaining: "{count} hearts remaining", arenaLabel: "Clash Royale arena viewed from above, with two lanes and a river", phases: ["👀 Observe", "🧠 Read", "🔮 Predict", "⚔️ Act"],
-    level: "Level", of: "of", step: "step", waiting: "The opponent is playing… watch the board.", time: "Time", waited: "Waited", opponent: "Opponent", you: "You",
+    level: "Level", of: "of", step: "step", waiting: "The opponent is playing… watch the board.", tapBoard: "Tap a lane to focus it or tap a troop to inspect it.", time: "Time", waited: "Waited", opponent: "Opponent", you: "You",
     waitThree: "Wait 3 s", nextStep: "Next step", finishLevel: "Finish level", showResult: "See result", retry: "Retry level", replay: "Play again", nextLevel: "Next level", correct: "Correct!", incorrect: "Not quite.",
     guide: "Quick guide", use: "When", avoid: "Avoid", tip: "Tip", guideSummary: "Read the whole board before committing to a play.",
     guideSteps: [["Observe", "Notice the card, lane, and placement."], ["Read", "Count the elixir spent and identify the plan."], ["Predict", "Work out the opponent's most likely next move."], ["Act", "Answer efficiently, then turn defense into pressure."]],
@@ -44,7 +44,7 @@ export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   },
   es: {
     back: "Todas las estrategias", practice: "Estrategia 01 · Entrenamiento", title: "Leer la arena", heartsRemaining: "{count} vidas restantes", arenaLabel: "Arena de Clash Royale vista desde arriba, con dos carriles y un río", phases: ["👀 Observa", "🧠 Lee", "🔮 Predice", "⚔️ Actúa"],
-    level: "Nivel", of: "de", step: "paso", waiting: "El rival está jugando… observa el tablero.", time: "Tiempo", waited: "Esperaste", opponent: "Rival", you: "Tú",
+    level: "Nivel", of: "de", step: "paso", waiting: "El rival está jugando… observa el tablero.", tapBoard: "Toca un carril para enfocarlo o una tropa para inspeccionarla.", time: "Tiempo", waited: "Esperaste", opponent: "Rival", you: "Tú",
     waitThree: "Esperar 3 s", nextStep: "Siguiente paso", finishLevel: "Terminar nivel", showResult: "Ver resultado", retry: "Reintentar nivel", replay: "Jugar de nuevo", nextLevel: "Siguiente nivel", correct: "¡Bien!", incorrect: "Casi.",
     guide: "Guía rápida", use: "Cuándo", avoid: "Evita", tip: "Consejo", guideSummary: "Lee todo el tablero antes de comprometerte con una jugada.",
     guideSteps: [["Observa", "Mira la carta, el carril y su posición."], ["Lee", "Cuenta el elixir gastado e identifica su plan."], ["Predice", "Calcula cuál será su siguiente movimiento."], ["Actúa", "Responde con eficiencia y convierte la defensa en presión."]],
@@ -72,7 +72,7 @@ export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   },
   ru: {
     back: "Все стратегии", practice: "Стратегия 01 · Тренировка", title: "Чтение арены", heartsRemaining: "Осталось жизней: {count}", arenaLabel: "Арена Clash Royale сверху: две линии и река", phases: ["👀 Наблюдай", "🧠 Анализируй", "🔮 Предсказывай", "⚔️ Действуй"],
-    level: "Уровень", of: "из", step: "шаг", waiting: "Противник играет… следи за ареной.", time: "Время", waited: "Ожидание", opponent: "Противник", you: "Вы",
+    level: "Уровень", of: "из", step: "шаг", waiting: "Противник играет… следи за ареной.", tapBoard: "Нажмите на линию, чтобы выбрать её, или на войска, чтобы изучить их.", time: "Время", waited: "Ожидание", opponent: "Противник", you: "Вы",
     waitThree: "Ждать 3 с", nextStep: "Следующий шаг", finishLevel: "Завершить уровень", showResult: "Результат", retry: "Повторить уровень", replay: "Играть снова", nextLevel: "Следующий уровень", correct: "Верно!", incorrect: "Не совсем.",
     guide: "Краткое руководство", use: "Когда", avoid: "Избегай", tip: "Совет", guideSummary: "Оцени всю арену, прежде чем решиться на ход.",
     guideSteps: [["Наблюдай", "Заметь карту, линию и место размещения."], ["Анализируй", "Посчитай потраченный эликсир и план соперника."], ["Предсказывай", "Определи вероятный следующий ход."], ["Действуй", "Защищайся выгодно и переходи в контратаку."]],
@@ -100,7 +100,7 @@ export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   },
   de: {
     back: "Alle Strategien", practice: "Strategie 01 · Training", title: "Die Arena lesen", heartsRemaining: "{count} Leben übrig", arenaLabel: "Clash-Royale-Arena von oben mit zwei Lanes und einem Fluss", phases: ["👀 Beobachten", "🧠 Lesen", "🔮 Vorhersagen", "⚔️ Handeln"],
-    level: "Level", of: "von", step: "Schritt", waiting: "Der Gegner spielt … beobachte die Arena.", time: "Zeit", waited: "Gewartet", opponent: "Gegner", you: "Du",
+    level: "Level", of: "von", step: "Schritt", waiting: "Der Gegner spielt … beobachte die Arena.", tapBoard: "Tippe auf eine Spur, um sie zu wählen, oder auf eine Truppe, um sie anzusehen.", time: "Zeit", waited: "Gewartet", opponent: "Gegner", you: "Du",
     waitThree: "3 Sek. warten", nextStep: "Nächster Schritt", finishLevel: "Level beenden", showResult: "Ergebnis ansehen", retry: "Level wiederholen", replay: "Nochmal spielen", nextLevel: "Nächstes Level", correct: "Richtig!", incorrect: "Nicht ganz.",
     guide: "Kurzanleitung", use: "Wann", avoid: "Vermeiden", tip: "Tipp", guideSummary: "Lies das ganze Spielfeld, bevor du dich festlegst.",
     guideSteps: [["Beobachten", "Achte auf Karte, Lane und Platzierung."], ["Lesen", "Zähle das ausgegebene Elixier und erkenne den Plan."], ["Vorhersagen", "Überlege den wahrscheinlichsten nächsten Zug."], ["Handeln", "Verteidige effizient und gehe zum Gegenangriff über."]],
@@ -128,7 +128,7 @@ export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   },
   tr: {
     back: "Tüm stratejiler", practice: "Strateji 01 · Antrenman", title: "Arenayı okumak", heartsRemaining: "Kalan can: {count}", arenaLabel: "İki koridor ve nehir bulunan Clash Royale arenasının üstten görünümü", phases: ["👀 Gözlemle", "🧠 Anla", "🔮 Tahmin et", "⚔️ Harekete geç"],
-    level: "Seviye", of: "/", step: "adım", waiting: "Rakip oynuyor… arenayı izle.", time: "Süre", waited: "Bekleme", opponent: "Rakip", you: "Sen",
+    level: "Seviye", of: "/", step: "adım", waiting: "Rakip oynuyor… arenayı izle.", tapBoard: "Bir koridora odaklanmak için dokun veya bir birimi incelemek için üzerine dokun.", time: "Süre", waited: "Bekleme", opponent: "Rakip", you: "Sen",
     waitThree: "3 sn bekle", nextStep: "Sonraki adım", finishLevel: "Seviyeyi bitir", showResult: "Sonucu gör", retry: "Seviyeyi yeniden dene", replay: "Tekrar oyna", nextLevel: "Sonraki seviye", correct: "Doğru!", incorrect: "Tam değil.",
     guide: "Kısa rehber", use: "Ne zaman", avoid: "Kaçın", tip: "İpucu", guideSummary: "Bir hamleye karar vermeden önce tüm arenayı oku.",
     guideSteps: [["Gözlemle", "Kartı, koridoru ve yerleşimi fark et."], ["Anla", "Harcanan iksiri say ve planı belirle."], ["Tahmin et", "Rakibin muhtemel sonraki hamlesini düşün."], ["Harekete geç", "Verimli savun, ardından karşı baskı kur."]],
@@ -156,7 +156,7 @@ export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   },
   fr: {
     back: "Toutes les stratégies", practice: "Stratégie 01 · Entraînement", title: "Lire l'arène", heartsRemaining: "Cœurs restants : {count}", arenaLabel: "Arène Clash Royale vue du dessus, avec deux voies et une rivière", phases: ["👀 Observer", "🧠 Comprendre", "🔮 Prédire", "⚔️ Agir"],
-    level: "Niveau", of: "sur", step: "étape", waiting: "L'adversaire joue… observe l'arène.", time: "Temps", waited: "Attente", opponent: "Adversaire", you: "Vous",
+    level: "Niveau", of: "sur", step: "étape", waiting: "L'adversaire joue… observe l'arène.", tapBoard: "Touchez une voie pour la cibler ou une troupe pour l’inspecter.", time: "Temps", waited: "Attente", opponent: "Adversaire", you: "Vous",
     waitThree: "Attendre 3 s", nextStep: "Étape suivante", finishLevel: "Terminer le niveau", showResult: "Voir le résultat", retry: "Recommencer le niveau", replay: "Rejouer", nextLevel: "Niveau suivant", correct: "Bien joué !", incorrect: "Pas tout à fait.",
     guide: "Guide rapide", use: "Quand", avoid: "À éviter", tip: "Conseil", guideSummary: "Analyse toute l'arène avant de t'engager.",
     guideSteps: [["Observer", "Repère la carte, la voie et son placement."], ["Comprendre", "Compte l'élixir dépensé et identifie le plan."], ["Prédire", "Anticipe le prochain mouvement probable."], ["Agir", "Défends efficacement, puis contre-attaque."]],
@@ -184,7 +184,7 @@ export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   },
   zh: {
     back: "所有策略", practice: "策略 01 · 训练", title: "读懂战场", heartsRemaining: "剩余生命：{count}", arenaLabel: "从上方俯瞰的皇室战争战场，包含两条路线和一条河流", phases: ["👀 观察", "🧠 分析", "🔮 预测", "⚔️ 行动"],
-    level: "关卡", of: "/", step: "步", waiting: "对手正在出牌……观察战场。", time: "时间", waited: "等待", opponent: "对手", you: "你",
+    level: "关卡", of: "/", step: "步", waiting: "对手正在出牌……观察战场。", tapBoard: "点击路线进行聚焦，点击部队查看详情。", time: "时间", waited: "等待", opponent: "对手", you: "你",
     waitThree: "等待 3 秒", nextStep: "下一步", finishLevel: "完成关卡", showResult: "查看结果", retry: "重试关卡", replay: "再玩一次", nextLevel: "下一关", correct: "正确！", incorrect: "差一点。",
     guide: "快速指南", use: "适用时机", avoid: "避免", tip: "提示", guideSummary: "出牌前先观察整个战场。",
     guideSteps: [["观察", "留意卡牌、路线和放置位置。"], ["分析", "计算对手花费的圣水并判断计划。"], ["预测", "推测对手最可能的下一步。"], ["行动", "高效防守，再转为反击压力。"]],
@@ -212,7 +212,7 @@ export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   },
   ja: {
     back: "すべての戦略", practice: "戦略 01 · トレーニング", title: "アリーナを読む", heartsRemaining: "残りライフ：{count}", arenaLabel: "2つのレーンと川があるクラッシュ・ロワイヤルのアリーナを上から見た図", phases: ["👀 観察", "🧠 分析", "🔮 予測", "⚔️ 行動"],
-    level: "レベル", of: "/", step: "手目", waiting: "相手がプレイ中…アリーナを観察しよう。", time: "時間", waited: "待機", opponent: "相手", you: "自分",
+    level: "レベル", of: "/", step: "手目", waiting: "相手がプレイ中…アリーナを観察しよう。", tapBoard: "レーンをタップして注目し、部隊をタップして確認します。", time: "時間", waited: "待機", opponent: "相手", you: "自分",
     waitThree: "3秒待つ", nextStep: "次の手", finishLevel: "レベル終了", showResult: "結果を見る", retry: "レベルを再挑戦", replay: "もう一度プレイ", nextLevel: "次のレベル", correct: "正解！", incorrect: "惜しい！",
     guide: "クイックガイド", use: "使う場面", avoid: "避けること", tip: "ヒント", guideSummary: "カードを出す前にアリーナ全体を見よう。",
     guideSteps: [["観察", "カード、レーン、配置を確認する。"], ["分析", "相手の消費エリクサーと狙いを読む。"], ["予測", "次に出すカードを考える。"], ["行動", "効率よく守り、反撃につなげる。"]],
@@ -240,7 +240,7 @@ export const STRATEGY_ONE_COPY: Record<SiteLocale, StrategyOneCopy> = {
   },
   ko: {
     back: "모든 전략", practice: "전략 01 · 훈련", title: "아레나 읽기", heartsRemaining: "남은 하트 {count}개", arenaLabel: "두 개의 라인과 강이 보이는 클래시 로얄 아레나의 상단 모습", phases: ["👀 관찰", "🧠 분석", "🔮 예측", "⚔️ 행동"],
-    level: "레벨", of: "/", step: "단계", waiting: "상대가 플레이 중… 아레나를 살펴보세요.", time: "시간", waited: "대기", opponent: "상대", you: "나",
+    level: "레벨", of: "/", step: "단계", waiting: "상대가 플레이 중… 아레나를 살펴보세요.", tapBoard: "라인을 눌러 집중하고 병력을 눌러 살펴보세요.", time: "시간", waited: "대기", opponent: "상대", you: "나",
     waitThree: "3초 기다리기", nextStep: "다음 단계", finishLevel: "레벨 완료", showResult: "결과 보기", retry: "레벨 다시 도전", replay: "다시 플레이", nextLevel: "다음 레벨", correct: "정답!", incorrect: "아쉬워요.",
     guide: "빠른 가이드", use: "사용 시점", avoid: "피하기", tip: "팁", guideSummary: "카드를 내기 전에 아레나 전체를 살펴보세요.",
     guideSteps: [["관찰", "카드, 라인, 배치 위치를 확인하세요."], ["분석", "사용한 엘릭서를 세고 상대의 계획을 파악하세요."], ["예측", "상대의 다음 수를 예상하세요."], ["행동", "효율적으로 방어한 뒤 역공하세요."]],

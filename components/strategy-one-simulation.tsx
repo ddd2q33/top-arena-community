@@ -22,6 +22,13 @@ type DrillStep = {
 };
 type DrillLevel = { name: string; steps: DrillStep[] };
 
+const LANE_LABELS: Record<string, [string, string]> = {
+  en: ["Left lane", "Right lane"], es: ["Carril izquierdo", "Carril derecho"],
+  ru: ["Левая линия", "Правая линия"], de: ["Linke Spur", "Rechte Spur"],
+  tr: ["Sol koridor", "Sağ koridor"], fr: ["Voie de gauche", "Voie de droite"],
+  zh: ["左侧路线", "右侧路线"], ja: ["左レーン", "右レーン"], ko: ["왼쪽 라인", "오른쪽 라인"],
+};
+
 const LEVELS: DrillLevel[] = [
   {
     name: "Gigante por la izquierda",
@@ -64,13 +71,18 @@ export function StrategyOneSimulation() {
   const [time, setTime] = useState(0);
   const [hearts, setHearts] = useState(3);
   const [answer, setAnswer] = useState<number | null>(null);
+  const [selectedLane, setSelectedLane] = useState<"left" | "right" | null>(null);
+  const [selectedUnit, setSelectedUnit] = useState<string | null>(null);
   const [stars, setStars] = useState<number[]>([0, 0, 0]);
   const [finished, setFinished] = useState<"retry" | "next" | "complete" | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   const level = LEVELS[levelIndex];
   const step = level.steps[stepIndex];
   const scenario = copy.scenarios[levelIndex];
   const translatedStep = scenario.steps[stepIndex];
+  const selectedUnitInfo = step.units.find((unit) => unit.id === selectedUnit);
   const ready = time >= step.at;
   const elixir = Math.min(10, 5 + time / 2.8);
   const currentElixir = answer === step.answer && step.playerCost ? Math.max(0, elixir - step.playerCost) : elixir;
@@ -79,9 +91,21 @@ export function StrategyOneSimulation() {
 
   useEffect(() => {
     if (finished || ready || answer !== null) return;
-    const timer = window.setInterval(() => setTime((value) => Math.min(step.at, value + 0.5)), 250);
+    const timer = window.setInterval(() => setTime((value) => Math.min(step.at, value + 1)), 1000);
     return () => window.clearInterval(timer);
   }, [answer, finished, ready, step.at]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (stepIndex < level.steps.length - 1) {
+        setStepIndex((value) => value + 1);
+        setTime(level.steps[stepIndex + 1].at);
+      }
+      setPlaying(false);
+    }, slow ? 7500 : 4200);
+    return () => window.clearTimeout(timer);
+  }, [level.steps, playing, slow, stepIndex]);
 
   function beginLevel(index: number) {
     setLevelIndex(index);
@@ -89,7 +113,10 @@ export function StrategyOneSimulation() {
     setTime(0);
     setHearts(3);
     setAnswer(null);
+    setSelectedLane(null);
+    setSelectedUnit(null);
     setFinished(null);
+    setPlaying(false);
   }
 
   function choose(index: number) {
@@ -98,7 +125,15 @@ export function StrategyOneSimulation() {
     if (index !== step.answer) setHearts((value) => Math.max(0, value - 1));
   }
 
+  function selectLane(lane: "left" | "right") {
+    setSelectedLane(lane);
+    if (ready && answer === null && step.phase === 2) {
+      choose(lane === step.lane ? step.answer : (step.answer + 1) % translatedStep[1].length);
+    }
+  }
+
   function continueGame() {
+    setPlaying(false);
     const remainingHearts = hearts;
     if (remainingHearts <= 0) {
       setFinished("retry");
@@ -107,6 +142,8 @@ export function StrategyOneSimulation() {
     if (stepIndex < level.steps.length - 1) {
       setStepIndex((value) => value + 1);
       setAnswer(null);
+      setSelectedLane(null);
+      setSelectedUnit(null);
       return;
     }
 
@@ -121,91 +158,77 @@ export function StrategyOneSimulation() {
   }
 
   return (
-    <section className="relative flex h-full min-h-[620px] flex-col overflow-hidden rounded-3xl border-[3px] border-navy bg-background text-foreground shadow-[0_5px_0_var(--cr-navy)] max-[700px]:min-h-[760px]" aria-labelledby="strategy-sim-title">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 bg-navy px-4 py-2.5 text-white sm:px-5">
-        <div>
-          <Link href="/strategies" className="mb-1 inline-flex items-center gap-1 text-xs font-extrabold text-gold hover:text-white"><ArrowLeft className="size-3.5" aria-hidden="true" />{copy.back}</Link>
-          <p className="m-0 text-[10px] font-black uppercase tracking-[.18em] text-gold">{copy.practice}</p>
-          <h3 id="strategy-sim-title" className="m-0 mt-0.5 font-display text-xl sm:text-2xl">{copy.title}</h3>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <label className="sr-only" htmlFor="strategy-game-language">{t("selectLanguage")}</label>
-          <select id="strategy-game-language" value={locale} onChange={(event) => setLocale(event.target.value as typeof locale)} className="h-9 rounded-lg border-2 border-sky bg-navy px-2 text-xs font-black text-white outline-none focus:ring-2 focus:ring-gold">
-            {SITE_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.short}</option>)}
-          </select>
-          <div className="flex items-center gap-2 rounded-xl border-2 border-gold px-2 py-1" aria-live="polite">
-            <span className="flex items-center gap-1" aria-label={copy.heartsRemaining.replace("{count}", String(hearts))}>{Array.from({ length: 3 }, (_, index) => <Heart key={index} className={`size-4 ${index < hearts ? "fill-red text-red" : "text-white/30"}`} aria-hidden="true" />)}</span>
-            <span className="flex items-center gap-1 font-display text-lg text-gold"><Star className="size-4 fill-gold" aria-hidden="true" />{stars.reduce((total, value) => total + value, 0)}</span>
-          </div>
-        </div>
+    <section className="relative mx-auto flex min-h-[600px] w-full max-w-[720px] flex-col gap-[10px] bg-[#eef1f4] p-3 text-[#1b2430]" aria-labelledby="strategy-sim-title">
+      <header className="flex items-start justify-between gap-3">
+        <div><Link href="/strategies" className="mb-1 inline-flex items-center gap-1 text-xs font-bold text-[#2f6fdb]"><ArrowLeft className="size-3.5" aria-hidden="true" />{copy.back}</Link><h3 id="strategy-sim-title" className="m-0 font-display text-lg">{copy.title}</h3><p className="m-0 text-xs text-[#5b6776]">{copy.guideSummary}</p></div>
+        <div className="flex items-center gap-2"><label className="sr-only" htmlFor="strategy-game-language">{t("selectLanguage")}</label><select id="strategy-game-language" value={locale} onChange={(event) => setLocale(event.target.value as typeof locale)} className="h-8 rounded-md border border-[#d3d9e0] bg-white px-2 text-xs font-bold">{SITE_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.short}</option>)}</select><span className="flex items-center gap-1 text-xs" aria-label={copy.heartsRemaining.replace("{count}", String(hearts))}>{Array.from({ length: 3 }, (_, index) => <Heart key={index} className={`size-4 ${index < hearts ? "fill-red text-red" : "text-gray-300"}`} aria-hidden="true" />)}<Star className="ml-1 size-4 fill-amber-400 text-amber-500" aria-hidden="true" />{stars.reduce((total, value) => total + value, 0)}</span></div>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-3 p-3 lg:grid-cols-[minmax(200px,0.72fr)_minmax(270px,1fr)_minmax(200px,0.68fr)]">
-        <div className="flex min-h-0 flex-col rounded-2xl border-2 border-border bg-card p-2">
-          <svg viewBox="0 0 300 460" role="img" aria-label={copy.arenaLabel} className="mx-auto block h-[min(48svh,410px)] w-auto max-w-full shrink-0">
+      <div className="grid grid-cols-3 gap-1.5" role="tablist" aria-label={copy.guide}>{LEVELS.map((item, index) => <button key={item.name} type="button" role="tab" aria-selected={levelIndex === index} onClick={() => beginLevel(index)} className={`min-w-0 rounded-md border px-1.5 py-2 text-[11px] font-semibold leading-tight ${levelIndex === index ? "border-[#2f6fdb] bg-[#2f6fdb] text-white" : "border-[#d3d9e0] bg-white text-[#1b2430]"}`}>{copy.scenarios[index]?.name ?? item.name}</button>)}</div>
+
+      <div className="grid grid-cols-[288px_minmax(0,1fr)] items-start gap-[14px] max-[720px]:grid-cols-1 max-[720px]:justify-items-center">
+        <div className="h-[512px] w-[288px] shrink-0 overflow-hidden rounded-lg bg-[#7cc05a] shadow-[0_0_0_1px_#d3d9e0]"><svg viewBox="0 0 300 460" preserveAspectRatio="none" role="group" aria-label={copy.arenaLabel} className="block h-full w-full">
             <defs>
               <marker id="arena-arrow-red" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b" /></marker>
               <marker id="arena-arrow-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2f6fdb" /></marker>
             </defs>
             <rect width="300" height="460" fill="#6aa84f" />
             <rect width="300" height="225" fill="#5c9843" opacity=".35" />
-            {step.lane && <rect x={step.lane === "left" ? 20 : 180} y="60" width="100" height="165" rx="12" fill={step.lane === "left" ? "#ffd54a" : "#2f6fdb"} fillOpacity=".22" stroke={step.lane === "left" ? "#ffd54a" : "#2f6fdb"} strokeWidth="2" strokeDasharray="6 4" />}
+            <rect x="12" y="68" width="128" height="315" rx="16" fill={selectedLane === "left" ? "#ffd54a" : step.lane === "left" && answer !== null ? "#ffd54a" : "transparent"} fillOpacity={selectedLane === "left" || (step.lane === "left" && answer !== null) ? ".2" : "0"} stroke={selectedLane === "left" ? "#ffd54a" : "transparent"} strokeWidth="3" tabIndex={0} role="button" aria-label={LANE_LABELS[locale]?.[0] ?? "Left lane"} onClick={() => selectLane("left")} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectLane("left"); } }} />
+            <rect x="160" y="68" width="128" height="315" rx="16" fill={selectedLane === "right" ? "#ffd54a" : step.lane === "right" && answer !== null ? "#ffd54a" : "transparent"} fillOpacity={selectedLane === "right" || (step.lane === "right" && answer !== null) ? ".2" : "0"} stroke={selectedLane === "right" ? "#ffd54a" : "transparent"} strokeWidth="3" tabIndex={0} role="button" aria-label={LANE_LABELS[locale]?.[1] ?? "Right lane"} onClick={() => selectLane("right")} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectLane("right"); } }} />
             <rect y="225" width="300" height="22" fill="#4fa3e6" />
             <rect x="55" y="222" width="32" height="28" fill="#d9c08a" stroke="#8a6d34" strokeWidth="2" />
             <rect x="213" y="222" width="32" height="28" fill="#d9c08a" stroke="#8a6d34" strokeWidth="2" />
             <g fill="none" stroke="#fff" strokeOpacity=".26" strokeWidth="22" strokeLinecap="round"><path d="M71 120V340" /><path d="M229 120V340" /></g>
-            {step.lane === "left" && <path d="M71 195V250" stroke="#c0392b" strokeWidth="4" strokeDasharray="7 5" markerEnd="url(#arena-arrow-red)" />}
-            {step.lane === "right" && <path d="M229 275V170" stroke="#2f6fdb" strokeWidth="4" strokeDasharray="7 5" markerEnd="url(#arena-arrow-blue)" />}
+            {answer !== null && step.lane === "left" && <path d="M71 195V250" stroke="#c0392b" strokeWidth="4" strokeDasharray="7 5" markerEnd="url(#arena-arrow-red)" />}
+            {answer !== null && step.lane === "right" && <path d="M229 275V170" stroke="#2f6fdb" strokeWidth="4" strokeDasharray="7 5" markerEnd="url(#arena-arrow-blue)" />}
             <g fill="#c0392b" stroke="#fff" strokeWidth="2"><rect x="56" y="104" width="30" height="30" rx="5" /><rect x="214" y="104" width="30" height="30" rx="5" /><rect x="128" y="22" width="44" height="44" rx="7" /></g>
             <g fill="#2f6fdb" stroke="#fff" strokeWidth="2"><rect x="56" y="326" width="30" height="30" rx="5" /><rect x="214" y="326" width="30" height="30" rx="5" /><rect x="128" y="392" width="44" height="44" rx="7" /></g>
             <text x="150" y="48" textAnchor="middle" dominantBaseline="central" fontSize="18">👑</text>
             <text x="150" y="414" textAnchor="middle" dominantBaseline="central" fontSize="18">👑</text>
-            {step.units.map((unit) => <g key={unit.id} transform={`translate(${unit.x} ${unit.y})`}><circle r="14" fill={unit.side === "opponent" ? "#c0392b" : "#1f55c0"} stroke="white" strokeWidth="2" /><text textAnchor="middle" dominantBaseline="central" fill="white" fontSize="12" fontWeight="700">{unit.label}</text></g>)}
-          </svg>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2 px-2 pb-2 text-xs">
-            <span>{copy.time} <b className="text-foreground">{clock}</b></span><span className="text-right">{copy.waited} {Math.max(0, time - step.at)} s</span>
-            <span>{copy.opponent} <b className="text-red">{opponentElixir.toFixed(1)}</b></span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-red transition-[width]" style={{ width: `${opponentElixir * 10}%` }} /></div>
-            <span>{copy.you} <b className="text-blue">{currentElixir.toFixed(1)}</b></span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue transition-[width]" style={{ width: `${currentElixir * 10}%` }} /></div>
-          </div>
-        </div>
-
-        <div className="flex min-h-0 flex-col rounded-2xl border-2 border-border bg-card p-3 sm:p-4">
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {copy.phases.map((phase, index) => <span key={phase} className={`rounded-full border px-2.5 py-1 text-xs ${index === step.phase - 1 ? "border-navy bg-navy font-extrabold text-gold" : "border-border text-muted-foreground"}`}>{phase}</span>)}
-          </div>
-          <p className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">{copy.level} {levelIndex + 1} {copy.of} {LEVELS.length}: {scenario.name} · {copy.step} {stepIndex + 1}/{level.steps.length}</p>
-          <h4 aria-live="polite" className="mb-3 font-display text-xl leading-tight text-navy dark:text-cream">{ready || answer !== null ? translatedStep[0] : copy.waiting}</h4>
-          {ready && <div className="grid gap-2">
-            {translatedStep[1].map((option, index) => {
-              const state = answer === null ? "" : index === step.answer ? "border-green-700 bg-green-50 dark:bg-green-950/40" : answer === index ? "border-red bg-red-50 dark:bg-red-950/40" : "opacity-65";
-              return <button key={option} type="button" disabled={answer !== null} onClick={() => choose(index)} className={`w-full rounded-xl border-2 border-border bg-background px-3 py-3 text-left font-bold transition-colors hover:border-blue disabled:cursor-default ${state}`}>{option}</button>;
+            {step.units.map((unit) => {
+              const segmentStart = stepIndex === 0 ? 0 : level.steps[stepIndex - 1].at;
+              const segmentLength = Math.max(1, step.at - segmentStart);
+              const progress = Math.max(0, Math.min(1, (time - segmentStart) / segmentLength));
+              const startY = unit.side === "opponent" ? 55 : 405;
+              const y = startY + (unit.y - startY) * progress;
+              return (
+                <g key={unit.id} transform={`translate(${unit.x} ${y})`} role="button" tabIndex={0} aria-label={`${unit.side === "opponent" ? copy.opponent : copy.you} ${unit.id}`} onClick={() => setSelectedUnit(selectedUnit === unit.id ? null : unit.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedUnit(selectedUnit === unit.id ? null : unit.id); } }} className="cursor-pointer">
+                  <rect x="-40" y="-34" width="80" height="16" rx="8" fill="white" stroke={unit.side === "opponent" ? "#c0392b" : "#1f55c0"} strokeWidth="1.5" />
+                  <text textAnchor="middle" y="-23" fill={unit.side === "opponent" ? "#7f1d1d" : "#1e3a8a"} fontSize="8" fontWeight="700">{unit.side === "opponent" ? copy.opponent : copy.you} · {unit.id.toUpperCase()}</text>
+                  <circle r="14" fill={unit.side === "opponent" ? "#c0392b" : "#1f55c0"} stroke={selectedUnit === unit.id ? "#ffd54a" : "white"} strokeWidth={selectedUnit === unit.id ? 4 : 2} />
+                  <text textAnchor="middle" dominantBaseline="central" fill="white" fontSize="12" fontWeight="700">{unit.label}</text>
+                </g>
+              );
             })}
-          </div>}
-          {answer !== null && <div className="mt-3 rounded-xl border-l-4 border-gold bg-green-50 p-3 text-sm dark:bg-green-950/40"><b>{answer === step.answer ? `${copy.correct} ` : `${copy.incorrect} `}</b>{translatedStep[2]}</div>}
-          <div className="mt-auto flex flex-wrap gap-2 pt-4">
-            {answer === null && ready && <button type="button" onClick={waitThreeSeconds} className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-navy px-4 py-2 font-extrabold text-navy hover:bg-muted dark:text-cream"><Timer className="size-4" aria-hidden="true" /> {copy.waitThree}</button>}
-            {answer !== null && <button type="button" onClick={continueGame} className="min-h-11 rounded-xl border-2 border-navy bg-navy px-4 py-2 font-extrabold text-gold hover:bg-navy/90">{hearts === 0 ? copy.showResult : stepIndex < level.steps.length - 1 ? copy.nextStep : copy.finishLevel}</button>}
+          </svg></div>
+        <div className="flex min-w-0 flex-col gap-[10px] max-[720px]:w-full max-[720px]:max-w-[420px]">
+          <div className="rounded-lg border border-[#d3d9e0] bg-white p-[10px]">
+            <div className="mb-2 flex justify-between text-[11px] text-[#5b6776]"><span>{copy.time} <b className="text-[#1b2430]">{clock}</b></span><span>{copy.step} {stepIndex + 1} {copy.of} {level.steps.length}</span></div>
+            {[{ label: copy.you, value: currentElixir, color: "#2f6fdb" }, { label: copy.opponent, value: opponentElixir, color: "#d9433b" }].map((bar) => <div key={bar.label} className="mb-1.5 grid grid-cols-[38px_1fr_22px] items-center gap-2 text-xs"><span className="text-[#5b6776]">{bar.label}</span><div className="grid grid-cols-10 gap-0.5">{Array.from({ length: 10 }, (_, i) => <i key={i} className="h-[9px] rounded-sm" style={{ background: (i + 1) <= bar.value ? bar.color : "#d3d9e0" }} />)}</div><b className="text-right">{bar.value.toFixed(0)}</b></div>)}
+            <p className="m-0 text-[11px] text-[#5b6776]">{currentElixir >= opponentElixir ? copy.you : copy.opponent} {currentElixir >= opponentElixir ? "+" : "+"}{Math.abs(currentElixir - opponentElixir).toFixed(0)} elixir</p>
           </div>
+          <div className="flex flex-col gap-2 rounded-lg border border-[#d3d9e0] bg-white p-[10px]" aria-live="polite">
+            {(selectedUnitInfo || selectedLane) && <p className="m-0 rounded-md bg-[#eef1f4] px-2 py-1 text-xs font-semibold text-[#5b6776]">{selectedUnitInfo ? `${selectedUnitInfo.side === "opponent" ? copy.opponent : copy.you} · ${selectedUnitInfo.id.toUpperCase()}` : LANE_LABELS[locale]?.[selectedLane === "left" ? 0 : 1]}</p>}
+            <h4 className="m-0 font-display text-base">{ready || answer !== null ? copy.guideSteps[step.phase - 1][0] : copy.waiting}</h4>
+            <p className="m-0 text-[13px] leading-relaxed">{ready || answer !== null ? copy.guideSteps[step.phase - 1][1] : copy.tapBoard}</p>
+            {ready && <div className="flex flex-col gap-1.5 rounded-lg border border-[#d3d9e0] bg-[#eef1f4] p-2">
+              <p className="m-0 text-xs font-semibold">{translatedStep[0]}</p>
+            {translatedStep[1].map((option, index) => {
+              const state = answer === null ? "" : index === step.answer ? "border-[#1f8a4c] bg-[#e3f5ea]" : answer === index ? "border-[#c2382f] bg-[#fbe6e4]" : "opacity-60";
+              return <button key={option} type="button" disabled={answer !== null} onClick={() => choose(index)} className={`w-full rounded-md border border-[#d3d9e0] bg-white px-2 py-1.5 text-left text-xs leading-snug disabled:cursor-default ${state}`}>{option}</button>;
+            })}
+            </div>}
+            {answer !== null && <p className="m-0 text-xs leading-relaxed"><b>{answer === step.answer ? `${copy.correct} ` : `${copy.incorrect} `}</b>{translatedStep[2]}</p>}
+            {answer !== null && <button type="button" onClick={continueGame} className="rounded-md border border-[#2f6fdb] bg-[#2f6fdb] p-2 text-xs font-semibold text-white">{hearts === 0 ? copy.showResult : stepIndex < level.steps.length - 1 ? copy.nextStep : copy.finishLevel}</button>}
+          </div>
+          <div className="rounded-lg border border-[#d3d9e0] bg-white p-2">
+            <div className="grid grid-cols-3 gap-1.5"><button type="button" disabled={stepIndex === 0} onClick={() => { setPlaying(false); setStepIndex((v) => Math.max(0, v - 1)); setAnswer(null); setTime(level.steps[Math.max(0, stepIndex - 1)].at); }} className="rounded-md border border-[#d3d9e0] bg-[#eef1f4] p-2 text-xs disabled:opacity-40">Anterior</button><button type="button" onClick={() => setPlaying((v) => !v)} className="rounded-md border border-[#2f6fdb] bg-[#2f6fdb] p-2 text-xs font-semibold text-white">{playing ? "Pausar" : "Reproducir"}</button><button type="button" disabled={stepIndex === level.steps.length - 1} onClick={() => { setPlaying(false); setStepIndex((v) => Math.min(level.steps.length - 1, v + 1)); setAnswer(null); setTime(level.steps[Math.min(level.steps.length - 1, stepIndex + 1)].at); }} className="rounded-md border border-[#d3d9e0] bg-[#eef1f4] p-2 text-xs disabled:opacity-40">Siguiente</button></div>
+            <div className="mt-2 flex items-center justify-between gap-2"><div className="flex flex-wrap gap-1">{level.steps.map((_, index) => <button key={index} type="button" aria-label={`${copy.step} ${index + 1}`} aria-current={index === stepIndex} onClick={() => { setPlaying(false); setStepIndex(index); setAnswer(null); setTime(level.steps[index].at); }} className={`size-[18px] rounded-full border border-[#d3d9e0] ${index === stepIndex ? "bg-[#2f6fdb]" : index < stepIndex ? "bg-[#9aa6b4]" : "bg-[#eef1f4]"}`} />)}</div><button type="button" onClick={() => setSlow((v) => !v)} className="text-[11px] text-[#2f6fdb]">Velocidad: {slow ? "lenta" : "normal"}</button></div>
+          </div>
+          {answer === null && ready && <button type="button" onClick={waitThreeSeconds} className="inline-flex items-center justify-center gap-2 rounded-md border border-[#d3d9e0] bg-white p-2 text-xs"><Timer className="size-4" aria-hidden="true" />{copy.waitThree}</button>}
         </div>
-
-        <aside className="flex min-h-0 flex-col rounded-2xl border-2 border-border bg-card p-3" aria-labelledby="reading-guide-title">
-          <h4 id="reading-guide-title" className="mb-1 font-display text-xl text-navy dark:text-cream">{copy.guide}</h4>
-          <p className="mb-2 text-xs font-semibold leading-snug text-muted-foreground">{copy.guideSummary}</p>
-          <ol className="m-0 grid list-none gap-1.5 p-0 text-xs leading-snug">
-            {copy.guideSteps.map(([title, text], index) => (
-              <li key={title} className={`rounded-xl border px-2.5 py-1.5 ${step.phase === index + 1 ? "border-gold bg-gold/15" : "border-border bg-background"}`}>
-                <strong className="mr-1.5 text-navy dark:text-gold">{String(index + 1).padStart(2, "0")} · {title}</strong><span className="text-foreground">{text}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-auto space-y-1 border-t border-border pt-2 text-[11px] leading-snug">
-            <p className="m-0"><strong className="text-navy dark:text-gold">{copy.use}:</strong> {copy.whenToUse}</p>
-            <p className="m-0"><strong className="text-navy dark:text-gold">{copy.avoid}:</strong> {copy.commonMistake}</p>
-            {copy.tips.map((tip, index) => <p key={tip} className="m-0"><strong className="text-navy dark:text-gold">{copy.tip} {index + 1}:</strong> {tip}</p>)}
-          </div>
-        </aside>
       </div>
-
       {finished && <div role="dialog" aria-modal="true" aria-labelledby="reading-arena-result-title" className="absolute inset-0 z-20 grid place-items-center bg-navy/80 p-4 backdrop-blur-sm"><div className="w-full max-w-lg rounded-2xl border-2 border-border bg-card p-6 text-center shadow-2xl">
         <h4 id="reading-arena-result-title" className="font-display text-3xl text-navy dark:text-cream">{finished === "retry" ? copy.retryTitle : finished === "complete" ? copy.completeTitle : copy.passedTitle}</h4>
         {finished === "retry" ? <p className="font-semibold">{copy.retryAdvice}</p> : <><p className="big my-3 text-4xl tracking-[.2em] text-gold">{"⭐".repeat(hearts)}</p><p className="font-semibold">{finished === "complete" ? copy.completeAdvice : `${copy.nextLabel}: ${copy.scenarios[levelIndex + 1]?.name}`}</p>{finished === "complete" && <ol className="my-4 list-inside list-decimal text-left font-semibold">{copy.guideSteps.map(([title, body]) => <li key={title}>{title}: {body}</li>)}</ol>}</>}

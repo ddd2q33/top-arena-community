@@ -25,3 +25,75 @@ export const HEROES = [
 ];
 
 export const TOWER_TROOPS = CARD_CATALOG.filter((card) => card.rarity === "Tower Troop");
+
+export const CARD_PREVIEWS: Record<string, string> = {
+  "Dagger Duchess": "/cards/dagger-duchess-preview.webp",
+  "Archer Queen": "/cards/archer-queen-preview.webp",
+  Monk: "/cards/monk-preview.webp",
+  Tombstone: "/cards/tombstone-preview.webp",
+  "Cannon Cart": "/cards/cannon-cart-preview.gif",
+  Furnace: "/cards/furnace-preview.webp",
+  Guards: "/cards/guards-preview.webp",
+  "Skeleton Army": "/cards/skeleton-army-preview.gif",
+  Tornado: "/cards/tornado-preview.webp",
+  Vines: "/cards/vines-preview.webp",
+  "Baby Dragon": "/cards/baby-dragon-preview.webp",
+  "Dark Prince": "/cards/dark-prince-preview.webp",
+  Hunter: "/cards/hunter-preview.webp",
+  Poison: "/cards/poison-preview.webp",
+  Berserker: "/cards/berserker-preview.webp",
+  "Goblin Giant": "/cards/goblin-giant-preview.webp",
+  "P.E.K.K.A": "/cards/pekka-preview.webp",
+  "Mega Minion": "/cards/Mega_Minion_Preview.webp",
+  "Battle Healer": "/cards/Battle_Healet_Preview.webp",
+};
+
+export const CARD_ARTWORK: Record<string, string> = {
+  "Dagger Duchess": "/cards/dagger-duchess.webp",
+  Tombstone: "/cards/tombstone.webp",
+  "Golden Knight": "/cards/golden-knight.webp",
+  "Goblin Giant": "/cards/goblin-giant.webp",
+  Lightning: "/cards/lightning.webp",
+  "X-Bow": "/cards/x-bow.webp",
+  "Electro Giant": "/cards/electro-giant.webp",
+  "P.E.K.K.A": "/cards/pekka.webp",
+  Golem: "/cards/golem.webp",
+  Mirror: "/cards/mirror.webp",
+  Freeze: "/cards/freeze.webp",
+  "Goblin Drill": "/cards/goblin-drill.webp",
+  Hunter: "/cards/hunter.webp",
+  Poison: "/cards/poison.webp",
+  Berserker: "/cards/berserker.webp",
+  Vines: "/cards/vines.webp",
+  "Baby Dragon": "/cards/baby-dragon.webp",
+  "Dark Prince": "/cards/dark-prince.webp",
+  Guards: "/cards/guards.webp",
+  "Skeleton Army": "/cards/skeleton-army.webp",
+  Tornado: "/cards/tornado.webp",
+  Giant: "/cards/giant.webp",
+  "Inferno Tower": "/cards/inferno-tower.webp",
+  "Royal Hogs": "/cards/royal-hogs.webp",
+  Wizard: "/cards/wizard.webp",
+  "Cannon Cart": "/cards/cannon-cart.webp",
+  "Furnace": "/cards/furnace.webp",
+  "Royal Recruits": "/cards/royal-recruits.webp",
+  "Heal Spirit": "/cards/heal-spirit.webp",
+  "Ice Golem": "/cards/ice-golem.webp",
+  "Suspicious Bush": "/cards/suspicious-bush.webp",
+  "Dart Goblin": "/cards/dart-goblin.webp",
+  "Elixir Collector": "/cards/elixir-collector.webp",
+  "Elixir Golem": "/cards/elixir-golem.webp",
+  "Mega Minion": "/cards/MegaMinionCard.webp",
+  "Royal Giant": "/cards/RoyalGiantCard.webp",
+  "Battle Healer": "/cards/BattleHealerCard.webp",
+  "Bomb Tower": "/cards/Bomb_Tower13.webp",
+  "Battle Ram": "/cards/BattleRamCard.webp",
+};
+
+export const CARD_HERO_ARTWORK: Record<string, string> = {
+  "Archer Queen": "/cards/archer-queen-hero.webp",
+  Monk: "/cards/monk-hero.webp",
+  Berserker: "/cards/berserker-hero.webp",
+};
+
+

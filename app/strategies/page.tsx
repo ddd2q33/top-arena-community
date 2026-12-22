@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { StrategyBrowser } from "@/components/strategy-browser";
-import { StrategyJourney } from "@/components/strategy-journey";
 import { STRATEGIES } from "@/lib/strategies";
 import { siteUrl } from "@/lib/site";
 
@@ -17,7 +16,6 @@ export default function StrategiesPage() {
     <main>
       <section className="cr-section" id="library">
         <div className="cr-container">
-          <StrategyJourney strategies={STRATEGIES} />
           <StrategyBrowser strategies={STRATEGIES} />
         </div>
       </section>

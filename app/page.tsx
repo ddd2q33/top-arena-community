@@ -81,7 +81,7 @@ export default function Home() {
                 href="https://www.amazon.com/-/es/Easy-Draw-Relaxing-ebook/dp/B0GX36BR33/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cr-btn cr-btn-gold cr-link inline-flex items-center gap-2"
+                className="cr-btn cr-btn-gold cr-link inline-flex items-center gap-2 !text-black shadow-[0_5px_0_rgba(11,37,69,0.35)] transition-transform hover:-translate-y-0.5 hover:shadow-[0_7px_0_rgba(11,37,69,0.35)]"
               >
                 <FaAmazon className="size-5 shrink-0" aria-hidden="true" />
                 Buy on Amazon

@@ -315,7 +315,7 @@ export function StrategyBrowser({
 
       <section className="min-w-0" aria-label="Strategy results">
         <div className="cr-card mb-5 p-5">
-          <label htmlFor="strategy-search" className="mb-2 block font-extrabold text-foreground">
+          <label htmlFor="strategy-search" className="sr-only">
             {t("searchLibrary")}
           </label>
           <div className="relative">
@@ -333,10 +333,6 @@ export function StrategyBrowser({
             />
           </div>
         </div>
-
-        <p className="mb-5 font-bold text-muted-foreground" aria-live="polite">
-          {t("showingStrategies", { shown: results.length, total: strategies.length })}
-        </p>
 
         {results.length === 0 ? (
           <div className="cr-card text-center">
@@ -356,12 +352,12 @@ export function StrategyBrowser({
               return (
                 <li
                   key={strategy.number}
-                  className="cr-card h-[340px] min-w-0 self-start transition-shadow hover:shadow-[0_10px_0_var(--cr-line)]"
+                  className="cr-card min-h-[230px] min-w-0 self-start transition-shadow hover:shadow-[0_10px_0_var(--cr-line)]"
                 >
                   <h3 className="m-0 h-full">
                     <Link
                       href={`/strategies/${strategySlug(strategy)}`}
-                      className="group flex h-full w-full flex-col items-start justify-between gap-3 text-left"
+                      className="group flex h-full w-full flex-col items-start justify-start gap-2 text-left"
                       aria-label={`Read ${strategy.name} strategy`}
                     >
                       <span className="flex w-full flex-wrap items-center justify-between gap-2">
@@ -376,11 +372,10 @@ export function StrategyBrowser({
                       <span className="line-clamp-2 h-14 w-full overflow-hidden font-display text-2xl leading-tight text-navy dark:text-cream">
                         {strategy.name}
                       </span>
-                      <span className="line-clamp-3 h-[4.5rem] w-full overflow-hidden font-semibold text-muted-foreground">
+                      <span className="line-clamp-3 w-full overflow-hidden font-semibold text-muted-foreground">
                         {strategy.tag}
                       </span>
-
-                      <span className="flex w-full items-center justify-between gap-3 border-t-2 border-[var(--cr-line)] pt-3">
+                      <span className="mt-auto flex w-full items-center justify-between gap-3 border-t-2 border-[var(--cr-line)] pt-3">
                         {strategy.difficulty ? (
                           <DifficultyStars value={strategy.difficulty} />
                         ) : (

@@ -40,12 +40,7 @@ export function SiteHeader() {
 
         <nav aria-label={t("mainMenu")} className="hidden items-center justify-self-center gap-4 font-extrabold capitalize xl:flex 2xl:gap-6">
           {LINKS.map((link) => {
-            const active =
-              link.href === "/"
-                ? pathname === "/"
-                : link.href.startsWith("/#")
-                  ? false
-                  : pathname.startsWith(link.href);
+            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}
@@ -86,11 +81,11 @@ export function SiteHeader() {
         <nav
           id="mobile-nav"
           aria-label={t("mobileMenu")}
-          className="border-t-2 border-sky/40 bg-navy px-5 py-4 lg:hidden"
+          className="border-t-2 border-sky/40 bg-navy px-5 py-4 xl:hidden"
         >
           <ul className="cr-container flex flex-col gap-1 font-extrabold capitalize">
             {LINKS.map((link) => {
-              const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+              const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
                 <li key={link.href}>
                   <Link
